@@ -1,4 +1,4 @@
-# HD Map add-on: Nexus listing draft (2026-12-11, not published)
+# HD Map add-on: Nexus listing (published 2026-12-11)
 
 ## Name
 Your idea: `HD map and Mini map. The worst addon`
@@ -22,7 +22,7 @@ Same category as the map mod (User Interface). Tags: Map, Minimap.
 - Mod Manager Download (Vortex): leave OFF until a Vortex install of a data-only zip has been tried. The Enshrouded
   extension places Greeneye zips by their mod.json, and this zip has none.
 
-## Nexus page (created 2026-12-11, UNPUBLISHED draft)
+## Nexus page (created as a draft 2026-12-11, since published: see Status at the end)
 https://www.nexusmods.com/enshrouded/mods/515 , edit pages /games/enshrouded/mods/515/edit/{general,media,files,requirements}
 Name on the page: "HD Map and Mini Map - The Worst Addon" (matches the map mod's "... and Mini Map - The Worst Map Mod").
 Done: name, summary, category User Interface, tag User Interface, version 1.0.0, description, header, 9 gallery
@@ -51,3 +51,8 @@ Raw shots are in `raw\`.
 - `07-minimap.jpg`: minimap with HD off, on, zoomed out, zoomed in
 - `00-preview-16x9.jpg`: the listing's preview tile (1920x1080), same title block as the banner
 - `00-nexus-header.jpg`: the 1300x372 page header, wordmark in the top 55%, no subtitle
+
+
+## Status 2026-12-11
+
+Published: https://www.nexusmods.com/enshrouded/mods/515 with hd-map-addon-1.0.0.zip (main file, Mod Manager Download off), file requirement on The Worst Map Mod 1.3.66 or newer.
