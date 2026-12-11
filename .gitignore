@@ -1,0 +1,5 @@
+# the pictures are 130 MB: they ship as a release download, not in the repo
+dist/
+*.pak
+*.zip
+__pycache__/
