@@ -19,7 +19,9 @@ This add-on holds only the pictures (about 130 MB). The map mod draws them.
 
 ## Install
 
-1. Install The Worst Map Mod first (a version with the HD Map setting) and start the game once.
+Download: [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/515) or this repository's [Releases](https://github.com/Greeneye0/hd-map-addon-enshrouded/releases).
+
+1. Install [The Worst Map Mod](https://www.nexusmods.com/enshrouded/mods/220) 1.3.66 or newer first and start the game once.
 2. Close Enshrouded.
 3. Copy the `greeneye` folder from the zip into the game folder (Steam: right-click Enshrouded > Manage > Browse local files). `hdworld.pak` and `hdzones.bin` end up in `greeneye\unlock-map-markers`.
 4. Start the game, open the map (M), click the cog in the Map Key and turn on **HD Map** under World Map.
