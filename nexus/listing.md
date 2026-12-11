@@ -22,13 +22,20 @@ Same category as the map mod (User Interface). Tags: Map, Minimap.
 - Mod Manager Download (Vortex): leave OFF until a Vortex install of a data-only zip has been tried. The Enshrouded
   extension places Greeneye zips by their mod.json, and this zip has none.
 
-## Still to fill in before publishing
-- `MODID` in description.bbcode (8 Contents links): the new page's number.
-- `MAPVERSION`: the map mod release that ships the HD Map setting (the next one; 1.3.65 does not have it).
-- `BANNER_IMAGE_URL`: the banner, after it is uploaded to the page.
-- Images: banner + annotated gallery shots (whole world, a town close up, the minimap, painted map vs HD side by side).
-- The map mod: `kHdMapPage` in src\map_key_panel.cpp to the new page, and a line about the add-on in its description.
-- The other 8 descriptions' "More mods" lists, if the add-on should appear there.
+## Nexus page (created 2026-12-11, UNPUBLISHED draft)
+https://www.nexusmods.com/enshrouded/mods/515 , edit pages /games/enshrouded/mods/515/edit/{general,media,files,requirements}
+Name on the page: "HD Map and Mini Map - The Worst Addon" (matches the map mod's "... and Mini Map - The Worst Map Mod").
+Done: name, summary, category User Interface, tag User Interface, version 1.0.0, description, header, 9 gallery
+images (the banner in the description is gallery image 515-1797011317-1444340455.jpg), AI usage = Mod Content
+AI-Generated (as on the map mod's page).
+
+## Still to do before publishing
+- Upload the zip (dist\hd-map-addon-1.0.0.zip, 126 MB: split upload) and then set the file-to-file requirement on
+  The Worst Map Mod (the Requirements tab needs a file first).
+- The map mod release that ships the HD Map setting must be out first (1.3.65 does not have it).
+- Press Publish.
+- A line about the add-on in the map mod's description; the other descriptions' "More mods" lists if wanted.
+- Mod Manager Download: leave off (data-only zip, no mod.json; Vortex not tried).
 - Frame rate with the HD Map on has not been measured: nothing about performance is claimed on the page.
 
 ## Images (made 2026-12-11, in `images\`, not uploaded)
