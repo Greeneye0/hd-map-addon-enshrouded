@@ -4,13 +4,13 @@
 
 An add-on for [The Worst Map Mod](https://github.com/Greeneye0/worst-map-mod-enshrouded) for Enshrouded: the World Map and the minimap as a photo of Embervale, taken from straight above in the game itself.
 
-- **The whole world from above**: all 10 km by 10 km of it, at 2 pixels a meter.
+- **The whole world from above**: all 10 km by 10 km of it, at 4 pixels a meter.
 - **On the World Map and the minimap**, at every zoom level.
 - **Everything else stays on top**: pins, markers, roads, water, level areas, regions and the fog of war.
 - **The Shroud for your Flame level**: rose is deadly Shroud, gray isn't.
 - **One switch**: Settings > World Map > HD Map.
 
-This add-on holds only the pictures (about 130 MB). The map mod draws them.
+This add-on holds only the pictures (about 420 MB). The map mod draws them.
 
 ![The game's map and the HD Map](images/01-hd-off-on.jpg)
 ![Zoomed in](images/02-zoomed-in.jpg)
@@ -21,7 +21,7 @@ This add-on holds only the pictures (about 130 MB). The map mod draws them.
 
 Download: [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/515) or this repository's [Releases](https://github.com/Greeneye0/hd-map-addon-enshrouded/releases).
 
-1. Install [The Worst Map Mod](https://www.nexusmods.com/enshrouded/mods/220) 1.3.66 or newer first and start the game once.
+1. Install [The Worst Map Mod](https://www.nexusmods.com/enshrouded/mods/220) 1.3.69 or newer first and start the game once.
 2. Close Enshrouded.
 3. Copy the `greeneye` folder from the zip into the game folder (Steam: right-click Enshrouded > Manage > Browse local files). `hdworld.pak` and `hdzones.bin` end up in `greeneye\unlock-map-markers`.
 4. Start the game, open the map (M), click the cog in the Map Key and turn on **HD Map** under World Map.
