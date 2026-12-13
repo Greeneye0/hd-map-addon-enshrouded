@@ -5,14 +5,17 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "make_nexus_images.py"), encoding="utf-8").read()
 exec(src[: src.index("# 00 header banner")])  # GOLD, font, callout, ring, wordmark, save, ...
-RAW = "C:/mods/enshrouded/UnlockMapMarkers/dist/nexus/hd-map-addon/raw/"
+RAW = "C:/mods/enshrouded/UnlockMapMarkers/dist/nexus/hd-map-addon/raw4/"  # 1.1.0: 4 px/m shots (2026-12-12)
+RAW_OLD = "C:/mods/enshrouded/UnlockMapMarkers/dist/nexus/hd-map-addon/raw/"  # the Settings shots are unchanged
 OUT = "C:/mods/enshrouded/UnlockMapMarkers/dist/nexus/hd-map-addon/images/"
 os.makedirs(OUT, exist_ok=True)
 CROP = (400, 125, 2560, 1440)  # without the game's top bar, key hints and the stats at the left
 
 
 def raw(name, crop=CROP):
-    im = Image.open(RAW + name + ".png").convert("RGB").crop(crop)
+    path = RAW + name + ".png"
+    if not os.path.exists(path): path = RAW_OLD + name + ".png"
+    im = Image.open(path).convert("RGB").crop(crop)
     im = ImageEnhance.Contrast(im).enhance(1.05)
     return ImageEnhance.Color(im).enhance(1.05).convert("RGBA")
 
@@ -47,9 +50,14 @@ save(im, "01-hd-off-on.jpg", 2400)
 
 # 02 zoomed in -----------------------------------------------------------------------------------
 im = raw("w_close")
-callout(im, 40, 30, "Zoom all the way in", "2 pixels a meter: trees, paths, roofs, an Ancient Spire from above", size=46)
+callout(im, 40, 30, "Zoom all the way in", "4 pixels a meter: trees, paths, roofs, an Ancient Spire from above", size=46)
 mark(im)
 save(im, "02-zoomed-in.jpg", 2400)
+
+# 02b your base -----------------------------------------------------------------------------------
+im = split(half("base_before", 590), half("base_after", 590), "Without a base photo", "With a base photo",
+           "Your base, on the map", "photographed while the map is open, renewed every 10 minutes")
+save(im, "02b-base-photo.jpg", 2400)
 
 # 03 Shroud by Flame level -----------------------------------------------------------------------
 im = split(half("w_flame1"), half("w_flame4"), "Flame level 1", "Flame level 4")
@@ -69,9 +77,8 @@ mark(im)
 save(im, "05-pins.jpg", 2400)
 
 # 06 the whole world -----------------------------------------------------------------------------
-im = raw("w_all_user", (300, 100, 2000, 1132))  # the user's own shot (2000 px wide): the whole map in its frame on the desk
-im = im.resize((2400, round(im.height * 2400 / im.width)), Image.LANCZOS)
-callout(im, 24, 22, "All of Embervale", "10 km by 10 km, shot in the game from straight above", size=38)
+im = raw("w_all", (360, 125, 2560, 1440))
+callout(im, 40, 30, "All of Embervale", "10 km by 10 km, shot in the game from straight above", size=46)
 mark(im, y=im.height - 128)
 save(im, "06-whole-world.jpg", 2400)
 
@@ -151,3 +158,54 @@ save(im, "00-preview-16x9.jpg")
 im = raw("w_hd_on", (300, 420, 2500, 1050)).resize((1300, 372), Image.LANCZOS)
 titled(im, 105, 84, 0, sub=False)
 save(im, "00-nexus-header.jpg")
+
+
+# 08 the setting: Settings > World Map > HD Map, on and off ----------------------------------------
+def setting(name):
+    x0 = 620
+    im = raw(name, (x0, 125, x0 + 1300, 1190))
+    ring(im, (1078 - x0, 820 - 125, 1886 - x0, 864 - 125))
+    return im
+
+im = split(setting("set_on"), setting("set_off"), "HD Map: ON", "HD Map: OFF")
+callout(im, 36, im.height - 150, "Settings > World Map > HD Map", "The cog on the Map Key opens Settings", size=40)
+save(im, "08-setting.jpg", 2400)
+
+
+# cards: each listing's link to the other, as a picture of its preview card -------------------------
+def card(preview, name, line, out):
+    W, PH, pad = 900, 506, 30
+    pic = Image.open(preview).convert("RGB").resize((W, PH), Image.LANCZOS)
+    ft, fa, fs = font(True, 40), font(False, 24), font(False, 27)
+    probe = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+
+    def wrap(text, f, width):
+        rows, cur = [], ""
+        for word in text.split():
+            if probe.textlength((cur + " " + word).strip(), font=f) <= width: cur = (cur + " " + word).strip()
+            else: rows.append(cur); cur = word
+        return rows + [cur]
+
+    title, body = wrap(name, ft, W - pad * 2), wrap(line, fs, W - pad * 2)
+    h = PH + 26 + len(title) * 50 + 40 + len(body) * 36 + 84
+    im = Image.new("RGB", (W, h), (24, 22, 30))
+    im.paste(pic, (0, 0))
+    d = ImageDraw.Draw(im)
+    y = PH + 22
+    for row in title: d.text((pad, y), row, font=ft, fill=HOT); y += 50
+    d.text((pad, y + 2), "by GreeneyeDS  ·  Enshrouded  ·  Nexus Mods", font=fa, fill=(170, 164, 150)); y += 44
+    for row in body: d.text((pad, y), row, font=fs, fill=TXT); y += 36
+    btn = "Open the mod's page  >"
+    bw = int(d.textlength(btn, font=fa)) + 36
+    d.rounded_rectangle((pad, y + 14, pad + bw, y + 60), radius=8, fill=(44, 38, 30), outline=GOLD, width=2)
+    d.text((pad + 18, y + 22), btn, font=fa, fill=HOT)
+    d.rounded_rectangle((1, 1, W - 2, h - 2), radius=6, outline=GOLD, width=3)
+    im.save(OUT + out, quality=92)
+    print(out, im.size)
+
+card(OUT + "00-preview-16x9.jpg", "HD Map and Mini Map - The Worst Addon",
+     "The whole of Embervale as a photo from straight above, on the World Map and the minimap of The Worst Map Mod.",
+     "card-hd-map-addon.jpg")
+card("C:/mods/enshrouded/UnlockMapMarkers/dist/nexus/images/00-preview-16x9.jpg", "In Game Map Markers and Mini Map - The Worst Map Mod",
+     "Every marker on the World Map, a Map Key & Filters panel, Find on the map, a minimap on your HUD, and more. Needed for the HD Map.",
+     "card-worst-map-mod.jpg")
