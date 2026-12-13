@@ -18,7 +18,8 @@ This add-on holds only the pictures (about 420 MB). The map mod draws them.
 ![Shroud by Flame level](images/03-shroud-flame-level.jpg)
 
 ![Shroud on the Map: 100% and 0%](images/03b-shroud-on-map.jpg)
-![Minimap](images/07-minimap.jpg)
+![Minimap on the HUD](images/07-minimap.jpg)
+![Minimap states](images/07b-minimap-states.jpg)
 
 ## Install
 
