@@ -16,6 +16,8 @@ This add-on holds only the pictures (about 420 MB). The map mod draws them.
 ![Zoomed in](images/02-zoomed-in.jpg)
 ![Your base on the map](images/02b-base-photo.jpg)
 ![Shroud by Flame level](images/03-shroud-flame-level.jpg)
+
+![Shroud on the Map: 100% and 0%](images/03b-shroud-on-map.jpg)
 ![Minimap](images/07-minimap.jpg)
 
 ## Install

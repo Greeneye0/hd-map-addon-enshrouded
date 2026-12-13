@@ -6,14 +6,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "make_nexus_images.py"), encoding="utf-8").read()
 exec(src[: src.index("# 00 header banner")])  # GOLD, font, callout, ring, wordmark, save, ...
 RAW = "C:/mods/enshrouded/UnlockMapMarkers/dist/nexus/hd-map-addon/raw4/"  # 1.1.0: 4 px/m shots (2026-12-12)
-RAW_OLD = "C:/mods/enshrouded/UnlockMapMarkers/dist/nexus/hd-map-addon/raw/"  # the Settings shots are unchanged
+RAW_OLD = "C:/mods/enshrouded/UnlockMapMarkers/dist/nexus/hd-map-addon/raw/"  # 1.0.0 shots
+RAW5 = "C:/mods/enshrouded/UnlockMapMarkers/dist/nexus/hd-map-addon/raw5/"  # Settings with Shroud on the Map (2026-12-13)
 OUT = "C:/mods/enshrouded/UnlockMapMarkers/dist/nexus/hd-map-addon/images/"
 os.makedirs(OUT, exist_ok=True)
 CROP = (400, 125, 2560, 1440)  # without the game's top bar, key hints and the stats at the left
 
 
 def raw(name, crop=CROP):
-    path = RAW + name + ".png"
+    path = RAW5 + name + ".png"
+    if not os.path.exists(path): path = RAW + name + ".png"
     if not os.path.exists(path): path = RAW_OLD + name + ".png"
     im = Image.open(path).convert("RGB").crop(crop)
     im = ImageEnhance.Contrast(im).enhance(1.05)
@@ -161,15 +163,26 @@ save(im, "00-nexus-header.jpg")
 
 
 # 08 the setting: Settings > World Map > HD Map, on and off ----------------------------------------
-def setting(name):
+def setting(name, rows=(824, 902)):
     x0 = 620
     im = raw(name, (x0, 125, x0 + 1300, 1190))
-    ring(im, (1078 - x0, 820 - 125, 1886 - x0, 864 - 125))
+    ring(im, (1080 - x0, rows[0] - 125, 1886 - x0, rows[1] - 125))
     return im
 
-im = split(setting("set_on"), setting("set_off"), "HD Map: ON", "HD Map: OFF")
+im = split(setting("set_on_f4"), setting("set_off"), "HD Map: ON", "HD Map: OFF")
 callout(im, 36, im.height - 150, "Settings > World Map > HD Map", "The cog on the Map Key opens Settings", size=40)
 save(im, "08-setting.jpg", 2400)
+
+# 03b Shroud on the Map: 100 % and 0 % ------------------------------------------------------------
+def shroud(name):  # more map beside the panel than setting() shows
+    x0, y0 = 400, 125
+    im = raw(name, (x0, y0, x0 + 1496, 1440))
+    ring(im, (1080 - x0, 864 - y0, 1886 - x0, 902 - y0))
+    return im
+
+im = split(shroud("shroud_100"), shroud("shroud_0"), "Shroud on the Map: 100%", "Shroud on the Map: 0%")
+callout(im, 36, im.height - 150, "Settings > World Map > Shroud on the Map", "How much of the Shroud the HD map shows, 0 to 100%", size=40)
+save(im, "03b-shroud-on-map.jpg", 2400)
 
 
 # cards: each listing's link to the other, as a picture of its preview card -------------------------
