@@ -1,0 +1,100 @@
+using System;
+using System.IO;
+using System.IO.MemoryMappedFiles;
+using System.Text;
+using System.Threading;
+using Kiln;
+
+namespace WorstMapHD;
+
+public sealed class HDSettings
+{
+    [Comment("Use aerial photos for the world map and minimap. Requires The Worst Map Mod 1.3.73 or newer in a world. Dungeon maps keep their own artwork.")]
+    public bool HdMap { get; set; }
+    [Comment("Shroud coverage on the HD map. Shared with Deshrouded while that mod is active.")]
+    [Range(0,100,5)] public int MapShroudPercent { get; set; } = 100;
+}
+
+public sealed class HDMod : Mod
+{
+    MemoryMappedFile? file;
+    MemoryMappedViewAccessor view = null!;
+    ModConfig<HDSettings> config = null!;
+    MenuEntry? button;
+    int requested, lastEnabled, lastShroud, status;
+    bool? displayed;
+    long next;
+
+    public override void OnLoad()
+    {
+        string dir = Path.GetFullPath(Context.Info.Directory);
+        if (dir.Length >= 2048 || !File.Exists(Path.Combine(dir,"hdworld.pak")) ||
+            !File.Exists(Path.Combine(dir,"hdzones.bin")))
+            throw new InvalidDataException("Reinstall HD Map and Minimap with both image files.");
+        config = Config.Register<HDSettings>(ConfigKind.Client);
+        lastEnabled = config.Value.HdMap ? 1 : 0;
+        lastShroud = config.Value.MapShroudPercent;
+        file = MemoryMappedFile.CreateNew(@"Local\WorstMap.HD.1." + Environment.ProcessId,4120);
+        view = file.CreateViewAccessor();
+        var bytes = Encoding.Unicode.GetBytes(dir + "\0");
+        view.WriteArray(24,bytes,0,bytes.Length);
+        view.Write(0,0x48444D31);
+        Context.Tick.Pre += Tick;
+    }
+
+    void ShowButton(bool enabled)
+    {
+        if (displayed == enabled) return;
+        string text = enabled ? "Disable HD Map" : "Enable HD Map";
+        Action click = () => Interlocked.Exchange(ref requested, enabled ? 1 : 2);
+        if (button == null) button = Ui.Menus.Add(MenuLocation.PauseMenu,text,click);
+        else {
+            button.OnClick = click;
+            button.Text = text;
+        }
+        displayed = enabled;
+    }
+
+    // Import native preferences first. A player edit wins over the snapshot.
+    int Sync(int offset, int value, ref int last)
+    {
+        if (value != last) {
+            view.Write(offset+8,value+1);
+            last = value;
+        } else if (view.ReadInt32(offset+8)==0) last = view.ReadInt32(offset);
+        return last;
+    }
+
+    void Tick(in TickInfo tick)
+    {
+        long now = Environment.TickCount64;
+        if (now < next) return;
+        next = now+150;
+        int ready = view.ReadInt32(4);
+        if (status != ready) {
+            status = ready;
+            if (ready == 1) Log.Info("HD Map connected to The Worst Map Mod.");
+            else Log.Warn("HD Map data unavailable. Check the image pack and restart after changing packs.");
+        }
+        if (ready != 1) return;
+        var settings = config.Value;
+        int action = Interlocked.Exchange(ref requested,0);
+        int want = action == 0 ? (settings.HdMap ? 1 : 0) : action-1;
+        bool enabled = Sync(8,want,ref lastEnabled) == 1;
+        int shroud = Sync(12,Math.Clamp((settings.MapShroudPercent+2)/5,0,20)*5,ref lastShroud);
+        if (settings.HdMap != enabled || settings.MapShroudPercent != shroud) {
+            settings.HdMap = enabled;
+            settings.MapShroudPercent = shroud;
+            config.Save();
+        }
+        if (view.ReadInt32(16)==0) ShowButton(view.ReadInt32(8)!=0);
+    }
+
+    public override void OnUnload()
+    {
+        Context.Tick.Pre -= Tick;
+        button?.Dispose();
+        view?.Dispose();
+        file?.Dispose();
+    }
+}

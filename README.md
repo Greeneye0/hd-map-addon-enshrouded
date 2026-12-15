@@ -10,7 +10,7 @@ An add-on for [The Worst Map Mod](https://github.com/Greeneye0/worst-map-mod-ens
 - **The Shroud for your Flame level**: rose is deadly Shroud, gray isn't.
 - **One switch**: Settings > World Map > HD Map.
 
-This add-on holds only the pictures (about 420 MB). The map mod draws them.
+The standalone add-on holds only the pictures (about 420 MB). The optional Kiln download also includes controls for the pictures. The map mod draws them.
 
 ![The game's map and the HD Map](images/01-hd-off-on.jpg)
 ![Zoomed in](images/02-zoomed-in.jpg)
@@ -21,7 +21,7 @@ This add-on holds only the pictures (about 420 MB). The map mod draws them.
 ![Minimap on the HUD](images/07-minimap.jpg)
 ![Minimap states](images/07b-minimap-states.jpg)
 
-## Install
+## Standalone install
 
 Download: [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/515) or this repository's [Releases](https://github.com/Greeneye0/hd-map-addon-enshrouded/releases).
 
@@ -33,6 +33,20 @@ Download: [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/515) or this re
 Works the same on Windows and Linux. Servers need nothing.
 
 To uninstall, delete `hdworld.pak` and `hdzones.bin` from `greeneye\unlock-map-markers`.
+
+## Kiln install
+
+1. Install Kiln's Greeneye runtime and The Worst Map Mod **1.3.73 with HD integration or newer** in your client profile.
+2. Import `hd-map-addon-kiln-1.1.1.zip` and enable **HD Map and Minimap** in the same profile. If you use the combined `worst-map-with-hd-1.3.73.kilnpack`, it already includes both components and the optional TWMM controls.
+3. Start the game and enter a world. Choose **Mods → HD Map and Minimap → Enable HD Map**, or use **Settings → HD Map and Minimap**. The map cog and Kiln share the same preferences. The Shroud slider also follows Deshrouded while it is active.
+
+With TWMM's Kiln controls installed, you can also go to **Settings → The Worst Map Mod → World Map**. The first rows control the HD map and Shroud coverage. Use **HD map links** to open the add-on settings or visit Nexus Mods.
+
+**Disable HD Map** returns both maps to ordinary terrain. The Kiln entry stays loaded so you can turn the photos back on. Restart the game after changing image packs. No additional keys, server install or separate copy of the images is required. The original standalone ZIP still works without Kiln.
+
+### Build the Kiln download
+
+From this checkout, run `./kiln/build.ps1` on Windows with a .NET SDK, Python 3.11+ and the Kiln runtime installed. Pass `-Kiln` with the runtime folder if outside the default Steam library. Put the original standalone ZIP in `dist/` first. The build checks both image headers, packages the existing images with the listing preview and companion, and compares the packaged files with the staged files using SHA-256.
 
 ## Known limits
 
