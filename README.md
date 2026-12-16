@@ -1,5 +1,19 @@
 # HD Map and Minimap - The Worst Addon
 
+Use aerial images on the world map and minimap. Importing your settings now preserves the exact Shroud percentage from Deshrouded.
+
+## One ZIP for standalone and Kiln
+
+Download **hd-map-addon-1.1.1.zip** from [Releases](https://github.com/Greeneye0/hd-map-addon-enshrouded/releases/latest). Kiln is optional. Choose one method.
+
+**Standalone** — Install [The Worst Map Mod](https://www.nexusmods.com/enshrouded/mods/220) 1.3.73 or newer first. Close the game. Copy `hdworld.pak` and `hdzones.bin` from `kiln/mods/worst-map-hd` inside the ZIP to `greeneye/unlock-map-markers` beside the game. Enable HD Map in the Map Key settings.
+
+**Kiln** — Install The Worst Map Mod 1.3.73 or newer with both base entries enabled. Use **Add Mod** to import this ZIP intact into the same profile. Enable the single **HD Map and Minimap** entry. Turn on HD Map in Settings once in a world. Launch through Kiln and enter a world before checking or changing settings. The main menu may show defaults until the first sync.
+
+### Switching from standalone to Kiln
+
+Back up `greeneye/unlock-map-markers` outside the game folder and leave the original folder in place. Keep the settings and player data. If moving all your manually installed Greeneye mods, move their standalone Greeneye loader (`dbgcore.dll` on Windows) to the backup before launching. Leave unrelated DLLs alone. If other mods still rely on that loader, check their requirements first. Follow the Kiln steps above and check your settings before cleaning up. Check the new terrain before removing any older HD add-on.
+
 ![HD Map and Minimap](images/00-header.jpg)
 
 An add-on for [The Worst Map Mod](https://github.com/Greeneye0/worst-map-mod-enshrouded) for Enshrouded: the World Map and the minimap as a photo of Embervale, taken from straight above in the game itself.
@@ -10,7 +24,7 @@ An add-on for [The Worst Map Mod](https://github.com/Greeneye0/worst-map-mod-ens
 - **The Shroud for your Flame level**: rose is deadly Shroud, gray isn't.
 - **One switch**: Settings > World Map > HD Map.
 
-The standalone add-on holds only the pictures (about 420 MB). The optional Kiln download also includes controls for the pictures. The map mod draws them.
+One ZIP includes the pictures and optional Kiln controls.
 
 ![The game's map and the HD Map](images/01-hd-off-on.jpg)
 ![Zoomed in](images/02-zoomed-in.jpg)
@@ -21,24 +35,7 @@ The standalone add-on holds only the pictures (about 420 MB). The optional Kiln 
 ![Minimap on the HUD](images/07-minimap.jpg)
 ![Minimap states](images/07b-minimap-states.jpg)
 
-## Standalone install
-
-Download: [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/515) or this repository's [Releases](https://github.com/Greeneye0/hd-map-addon-enshrouded/releases).
-
-1. Install [The Worst Map Mod](https://www.nexusmods.com/enshrouded/mods/220) 1.3.69 or newer first and start the game once.
-2. Close Enshrouded.
-3. Copy the `greeneye` folder from the zip into the game folder (Steam: right-click Enshrouded > Manage > Browse local files). `hdworld.pak` and `hdzones.bin` end up in `greeneye\unlock-map-markers`.
-4. Start the game, open the map (M), click the cog in the Map Key and turn on **HD Map** under World Map.
-
-Works the same on Windows and Linux. Servers need nothing.
-
-To uninstall, delete `hdworld.pak` and `hdzones.bin` from `greeneye\unlock-map-markers`.
-
-## Kiln install
-
-1. Install Kiln's Greeneye runtime and The Worst Map Mod **1.3.73 with HD integration or newer** in your client profile.
-2. Import `hd-map-addon-kiln-1.1.1.zip` and enable **HD Map and Minimap** in the same profile. If you use the combined `worst-map-with-hd-1.3.73.kilnpack`, it already includes both components and the optional TWMM controls.
-3. Start the game and enter a world. Choose **Mods → HD Map and Minimap → Enable HD Map**, or use **Settings → HD Map and Minimap**. The map cog and Kiln share the same preferences. The Shroud slider also follows Deshrouded while it is active.
+## Map controls
 
 With TWMM's Kiln controls installed, you can also go to **Settings → The Worst Map Mod → World Map**. The first rows control the HD map and Shroud coverage. Use **HD map links** to open the add-on settings or visit Nexus Mods.
 

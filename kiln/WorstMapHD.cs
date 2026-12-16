@@ -81,7 +81,12 @@ public sealed class HDMod : Mod
         int action = Interlocked.Exchange(ref requested,0);
         int want = action == 0 ? (settings.HdMap ? 1 : 0) : action-1;
         bool enabled = Sync(8,want,ref lastEnabled) == 1;
-        int shroud = Sync(12,Math.Clamp((settings.MapShroudPercent+2)/5,0,20)*5,ref lastShroud);
+        // Deshrouded can supply whole percentages between the map slider's
+        // five-point steps. Only snap an edit, never the snapshot we just read.
+        int requestedShroud = settings.MapShroudPercent;
+        if (requestedShroud != lastShroud)
+            requestedShroud = Math.Clamp((requestedShroud+2)/5,0,20)*5;
+        int shroud = Sync(12,requestedShroud,ref lastShroud);
         if (settings.HdMap != enabled || settings.MapShroudPercent != shroud) {
             settings.HdMap = enabled;
             settings.MapShroudPercent = shroud;
