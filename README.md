@@ -12,7 +12,9 @@ Download **hd-map-addon-1.1.1.zip** from [Releases](https://github.com/Greeneye0
 
 ### Switching from standalone to Kiln
 
-Back up `greeneye/unlock-map-markers` outside the game folder and leave the original folder in place. Keep the settings and player data. If moving all your manually installed Greeneye mods, move their standalone Greeneye loader (`dbgcore.dll` on Windows) to the backup before launching. Leave unrelated DLLs alone. If other mods still rely on that loader, check their requirements first. Follow the Kiln steps above and check your settings before cleaning up. Check the new terrain before removing any older HD add-on.
+Leave `greeneye/unlock-map-markers` in place. Follow [The Worst Map Mod's migration steps](https://github.com/Greeneye0/worst-map-mod-enshrouded#switching-from-standalone-to-kiln) first, then add the HD ZIP to the same profile. Check the terrain in game before removing an older HD add-on.
+
+**Already using Kiln?** Import the updated ZIP into the same profile with **Add Mod**. Keep the single **HD Map and Minimap** entry enabled.
 
 ![HD Map and Minimap](images/00-header.jpg)
 
