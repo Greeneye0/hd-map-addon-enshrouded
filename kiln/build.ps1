@@ -14,20 +14,9 @@ if ($LASTEXITCODE) { throw "Kiln controls compile failed" }
 $manifest = Get-Content "$PSScriptRoot/kiln.mod.json" -Raw | ConvertFrom-Json
 
 $manifest | ConvertTo-Json | Set-Content "$out/kiln.mod.json" -Encoding ascii
-# Package the Nexus preview unchanged in aspect ratio inside Kiln's square slot.
-Add-Type -AssemblyName System.Drawing
-$preview = [System.Drawing.Image]::FromFile("$root/images/00-preview-16x9.jpg")
-$icon = [System.Drawing.Bitmap]::new(256,256)
-$graphics = [System.Drawing.Graphics]::FromImage($icon)
-try {
-    $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-    $height = [int](256 * $preview.Height / $preview.Width)
-    $graphics.DrawImage($preview,0,[int]((256-$height)/2),256,$height)
-    $icon.Save("$out/mod-icon.png",[System.Drawing.Imaging.ImageFormat]::Png)
-} finally {
-    $graphics.Dispose()
-    $icon.Dispose()
-    $preview.Dispose()
-}
+if (Test-Path "$out/previews") { Remove-Item "$out/previews" -Recurse }
+Copy-Item "$PSScriptRoot/previews" -Destination $out -Recurse
+Copy-Item -LiteralPath "$PSScriptRoot/launcher-icon.png" -Destination "$out/launcher-icon.png" -Force
+Copy-Item -LiteralPath "$PSScriptRoot/mod-icon.png" -Destination "$out/mod-icon.png" -Force
 python "$PSScriptRoot/package.py"
 if ($LASTEXITCODE) { throw "HD packaging failed" }

@@ -4,7 +4,7 @@ Use aerial images on the world map and minimap. Importing your settings now pres
 
 ## One ZIP for standalone and Kiln
 
-Download **hd-map-addon-1.1.1.zip** from [Releases](https://github.com/Greeneye0/hd-map-addon-enshrouded/releases/latest). Kiln is optional. Choose one method.
+Download **hd-map-addon-1.1.2.zip** from [Releases](https://github.com/Greeneye0/hd-map-addon-enshrouded/releases/latest). Kiln is optional. Choose one method.
 
 **Standalone** — Install [The Worst Map Mod](https://www.nexusmods.com/enshrouded/mods/220) 1.3.73 or newer first. Close the game. Copy `hdworld.pak` and `hdzones.bin` from `kiln/mods/worst-map-hd` inside the ZIP to `greeneye/unlock-map-markers` beside the game. Enable HD Map in the Map Key settings.
 

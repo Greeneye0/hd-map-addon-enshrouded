@@ -7,13 +7,17 @@ using Kiln;
 
 namespace WorstMapHD;
 
+#pragma warning disable KILNX033 // Optional Kiln units and previews
 public sealed class HDSettings
 {
-    [Comment("Use aerial photos for the world map and minimap. Requires The Worst Map Mod 1.3.73 or newer in a world. Dungeon maps keep their own artwork.")]
-    public bool HdMap { get; set; }
+    [Comment("Use aerial photos on the world map and minimap. Requires The Worst Map Mod 1.3.73 or newer.")]
+    [PreviewImage("previews/hd-map.png")]
+    public bool UseHDMap { get; set; }
     [Comment("Shroud coverage on the HD map. Shared with Deshrouded while that mod is active.")]
-    [Range(0,100,5)] public int MapShroudPercent { get; set; } = 100;
+    [PreviewImage("previews/map-shroud.png")]
+    [Range(0,100,5,Unit="%")] public int MapShroud { get; set; } = 100;
 }
+#pragma warning restore KILNX033
 
 public sealed class HDMod : Mod
 {
@@ -32,8 +36,8 @@ public sealed class HDMod : Mod
             !File.Exists(Path.Combine(dir,"hdzones.bin")))
             throw new InvalidDataException("Reinstall HD Map and Minimap with both image files.");
         config = Config.Register<HDSettings>(ConfigKind.Client);
-        lastEnabled = config.Value.HdMap ? 1 : 0;
-        lastShroud = config.Value.MapShroudPercent;
+        lastEnabled = config.Value.UseHDMap ? 1 : 0;
+        lastShroud = config.Value.MapShroud;
         file = MemoryMappedFile.CreateNew(@"Local\WorstMap.HD.1." + Environment.ProcessId,4120);
         view = file.CreateViewAccessor();
         var bytes = Encoding.Unicode.GetBytes(dir + "\0");
@@ -79,17 +83,17 @@ public sealed class HDMod : Mod
         if (ready != 1) return;
         var settings = config.Value;
         int action = Interlocked.Exchange(ref requested,0);
-        int want = action == 0 ? (settings.HdMap ? 1 : 0) : action-1;
+        int want = action == 0 ? (settings.UseHDMap ? 1 : 0) : action-1;
         bool enabled = Sync(8,want,ref lastEnabled) == 1;
         // Deshrouded can supply whole percentages between the map slider's
         // five-point steps. Only snap an edit, never the snapshot we just read.
-        int requestedShroud = settings.MapShroudPercent;
+        int requestedShroud = settings.MapShroud;
         if (requestedShroud != lastShroud)
             requestedShroud = Math.Clamp((requestedShroud+2)/5,0,20)*5;
         int shroud = Sync(12,requestedShroud,ref lastShroud);
-        if (settings.HdMap != enabled || settings.MapShroudPercent != shroud) {
-            settings.HdMap = enabled;
-            settings.MapShroudPercent = shroud;
+        if (settings.UseHDMap != enabled || settings.MapShroud != shroud) {
+            settings.UseHDMap = enabled;
+            settings.MapShroud = shroud;
             config.Save();
         }
         if (view.ReadInt32(16)==0) ShowButton(view.ReadInt32(8)!=0);

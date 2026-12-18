@@ -12,7 +12,7 @@ version = manifest["version"]
 source = root / f"dist/hd-map-addon-{version}.zip"
 target = root / f"dist/hd-map-addon-kiln-{version}.zip"
 prefix = "kiln/mods/" + manifest["id"] + "/"
-files = ["kiln.mod.json", manifest["entryAssembly"], "mod-icon.png"]
+files = ["kiln.mod.json", manifest["entryAssembly"], "mod-icon.png", "launcher-icon.png", *(f"previews/{p.name}" for p in sorted((stage / "previews").glob("*.png")))]
 with ZipFile(source) as base:
     for name, magic in [("hdworld.pak", b"HDW2"), ("hdzones.bin", b"HDZ1")]:
         with base.open("greeneye/unlock-map-markers/" + name) as src:

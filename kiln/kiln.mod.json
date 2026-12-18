@@ -3,9 +3,10 @@
   "name": "HD Map and Minimap",
   "author": "GreeneyeDS",
   "url": "https://www.nexusmods.com/enshrouded/mods/515",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "side": "client",
   "apiVersion": "0.2",
+  "dependencies": { "kiln": ">=0.2.0-dev.33.7" },
   "entryAssembly": "WorstMapHD.dll",
   "description": "Adds sharper terrain detail to the world map and minimap."
 }
