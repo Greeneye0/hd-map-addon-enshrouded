@@ -4,11 +4,13 @@ Use aerial images on the world map and minimap. Importing your settings now pres
 
 ## One ZIP for standalone and Kiln
 
-Download **hd-map-addon-1.1.2.zip** from [Releases](https://github.com/Greeneye0/hd-map-addon-enshrouded/releases/latest). Kiln is optional. Choose one method.
+[HD Map 1.2.0](https://www.nexusmods.com/enshrouded/mods/515?tab=files) works on its own in single player, hosted worlds and on dedicated servers. Only the player using the map needs to install it. The Worst Map Mod and Kiln are both optional.
 
-**Standalone** — Install [The Worst Map Mod](https://www.nexusmods.com/enshrouded/mods/220) 1.3.73 or newer first. Close the game. Copy `hdworld.pak` and `hdzones.bin` from `kiln/mods/worst-map-hd` inside the ZIP to `greeneye/unlock-map-markers` beside the game. Enable HD Map in the Map Key settings.
+**Standalone** — Close Enshrouded and extract the entire HD Map ZIP beside `enshrouded.exe`, keeping the folders intact. Leave the pictures under `greeneye/unlock-map-markers` even when using HD Map alone.
 
-**Kiln** — Install The Worst Map Mod 1.3.73 or newer with both base entries enabled. Use **Add Mod** to import this ZIP intact into the same profile. Enable the single **HD Map and Minimap** entry. Turn on HD Map in Settings once in a world. Launch through Kiln and enter a world before checking or changing settings. The main menu may show defaults until the first sync.
+**Kiln** — Import the ZIP with **Add Mod** and enable HD Map. Enter a world before changing the settings. If The Worst Map Mod is installed, it handles both maps using the same pictures.
+
+**In development** — Player name size under Minimap scales other players’ names on both maps from 0% to 150%. Set it to 0% to hide the names and keep the arrows. Thanks to Oller222 for the suggestion!
 
 ### Switching from standalone to Kiln
 
