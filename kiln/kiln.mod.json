@@ -3,10 +3,16 @@
   "name": "HD Map and Minimap",
   "author": "GreeneyeDS",
   "url": "https://www.nexusmods.com/enshrouded/mods/515",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "side": "client",
   "apiVersion": "0.2",
-  "dependencies": { "kiln": ">=0.2.0-dev.33.7" },
+  "dependencies": {
+    "kiln": ">=0.2.0-dev.33.7"
+  },
   "entryAssembly": "WorstMapHD.dll",
-  "description": "Adds sharper terrain detail to the world map and minimap."
+  "description": "Adds the HD Map's settings to Kiln. The HD map also works without this.",
+  "settingsFor": {
+    "engine": "greeneye",
+    "id": "hd-map"
+  }
 }
