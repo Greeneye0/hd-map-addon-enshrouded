@@ -10,7 +10,7 @@
     "kiln": ">=0.2.0-dev.33.7"
   },
   "entryAssembly": "WorstMapHD.dll",
-  "description": "Adds the HD Map's settings to Kiln. The HD map also works without this.",
+  "description": "Explore Embervale with high-resolution terrain on the world map and minimap.",
   "settingsFor": {
     "engine": "greeneye",
     "id": "hd-map"
