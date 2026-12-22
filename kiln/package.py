@@ -1,36 +1,75 @@
-"""Build the optional Kiln download from the unmodified standalone release."""
+"""Build the one HD Map and Minimap download: by hand, Vortex or Kiln's Add Mod, stand-alone or with The Worst Map Mod.
+
+Layout (since 1.3.0): everything of the mod in its own folder, greeneye/hd-map (DLL, manifest, icons and the pictures),
+the Kiln settings entry without pictures in kiln/mods/worst-map-hd, the loader at the root. Kiln's Add Mod then finds
+exactly two things, the Greeneye mod and its settings entry, and its launcher shows them as one row (settingsFor).
+Pictures in any other greeneye folder would be read by Kiln as a third thing: an add-on of that other mod.
+
+Sources: the stand-alone DLL from the map mod's build-hd.bat, the companion from kiln/build.ps1 (build/kiln), the day
+pictures from build/kiln, the night pictures from HD_NIGHT_PAK (leave unset or empty for a zip without them), the loader
+files from HD_LOADER_ZIP (a released Greeneye zip).
+"""
 import hashlib
 import json
+import os
 from pathlib import Path
-import shutil
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 root = Path(__file__).resolve().parents[1]
 stage = root / "build/kiln"
+mapmod = Path(os.environ.get("HD_MAPMOD", r"C:\mods\enshrouded\UnlockMapMarkers"))
 manifest = json.loads((stage / "kiln.mod.json").read_text())
+native = json.loads((mapmod / "bin-hd/loader/mod.json").read_text())
 version = manifest["version"]
-source = root / f"dist/hd-map-addon-{version}.zip"
-target = root / f"dist/hd-map-addon-kiln-{version}.zip"
-prefix = "kiln/mods/" + manifest["id"] + "/"
-files = ["kiln.mod.json", manifest["entryAssembly"], "mod-icon.png", "launcher-icon.png", *(f"previews/{p.name}" for p in sorted((stage / "previews").glob("*.png")))]
-with ZipFile(source) as base:
-    for name, magic in [("hdworld.pak", b"HDW2"), ("hdzones.bin", b"HDZ1")]:
-        with base.open("greeneye/unlock-map-markers/" + name) as src:
-            if src.read(4) != magic:
-                raise ValueError(name)
-            with (stage / name).open("wb") as out:
-                out.write(magic)
-                shutil.copyfileobj(src, out, 1024 * 1024)
-        files.append(name)
+if native["version"] != version:
+    raise ValueError(f"hd-map {native['version']} and its Kiln entry {version} differ")
+if native.get("kilnSharedFunctions") != "engine" or native["id"] != "hd-map":
+    raise ValueError("hd-map mod.json")
+if manifest.get("settingsFor") != {"engine": "greeneye", "id": native["id"]}:
+    raise ValueError("kiln.mod.json settingsFor")
+target = root / f"dist/HD-Map-{version}.zip"
+loader_zip = Path(os.environ.get("HD_LOADER_ZIP", root / "dist/HD-Map-1.2.0.zip"))
+night = os.environ.get("HD_NIGHT_PAK", "")
+
+mod = "greeneye/" + native["id"] + "/"
+kiln = "kiln/mods/" + manifest["id"] + "/"
+entries = [  # (name in the zip, file on disk, magic)
+    ("README.txt", root / f"nexus/README-{version}.txt", None),
+    (mod + native["dll"], mapmod / "bin-hd/loader" / native["dll"], b"MZ"),
+    (mod + "mod.json", mapmod / "bin-hd/loader/mod.json", None),
+    (mod + "launcher-icon.png", mapmod / "hd/launcher-icon.png", b"\x89PNG"),
+    (mod + "mod-icon.png", mapmod / "hd/mod-icon.png", b"\x89PNG"),
+    (mod + "hdworld.pak", stage / "hdworld.pak", b"HDW2"),
+    (mod + "hdzones.bin", stage / "hdzones.bin", b"HDZ1"),
+]
+if night:
+    entries.append((mod + "hdworld_night.pak", Path(night), b"HDW2"))
+for name in ["kiln.mod.json", manifest["entryAssembly"], "mod-icon.png", "launcher-icon.png",
+             *(f"previews/{p.name}" for p in sorted((stage / "previews").glob("*.png")))]:
+    entries.append((kiln + name, stage / name, None))
+for name, path, magic in entries:
+    with path.open("rb") as f:
+        if magic and f.read(len(magic)) != magic:
+            raise ValueError(name)
 
 tmp = target.with_suffix(".tmp")
-with ZipFile(tmp, "w", ZIP_DEFLATED, compresslevel=1) as out:
-    for name in files:
-        out.write(stage / name, prefix + name)
+with ZipFile(tmp, "w", ZIP_DEFLATED, compresslevel=6) as out:
+    with ZipFile(loader_zip) as base:  # the loader as released, byte for byte
+        for name in ["LICENSE", "dbgcore.dll", "LINUX.txt", "dinput8-chain.ini.example"]:
+            out.writestr(base.getinfo(name), base.read(name))
+    for name, path, magic in entries:
+        # (the pictures are JPEG inside: stored, not squeezed again)
+        out.write(path, name, ZIP_STORED if name.endswith(".pak") else ZIP_DEFLATED)
 with ZipFile(tmp) as check:
-    for name in files:
-        with check.open(prefix + name) as src, (stage / name).open("rb") as original:
-            if hashlib.file_digest(src,"sha256").digest() != hashlib.file_digest(original,"sha256").digest():
+    if check.testzip():
+        raise ValueError("zip")
+    for name, path, magic in entries:
+        with check.open(name) as src, path.open("rb") as original:
+            if hashlib.file_digest(src, "sha256").digest() != hashlib.file_digest(original, "sha256").digest():
                 raise ValueError(name)
+    # nothing of this mod outside its two folders and the root (Kiln reads any other greeneye folder as an add-on)
+    for name in check.namelist():
+        if "/" in name and not name.startswith((mod, kiln)):
+            raise ValueError(name)
 tmp.replace(target)
-print(target)
+print(target, target.stat().st_size, hashlib.file_digest(target.open("rb"), "sha256").hexdigest())
