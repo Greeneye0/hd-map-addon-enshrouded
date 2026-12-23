@@ -11,6 +11,12 @@ New in 1.3.0:
   nightfall until dawn, by the game's own clock. The night pictures are in this zip.
 - One download for every way of installing: by hand, with Vortex, or with Kiln's Add Mod.
   All the pictures now sit in the add-on's own folder, greeneye\hd-map.
+- Player name size: other players' names on the maps smaller, larger or hidden. Suggested by
+  Oller222.
+- Map Tips: hide the key hints along the bottom of the World Map.
+- Base photos are retaken when ten minutes old, not at every start, and stay with their world.
+- Fixed: the HD map could switch off and stay off until a restart (reported by
+  IsaacOscar), and the Kiln settings did not load after a fresh install.
 
 
 INSTALL
@@ -29,7 +35,7 @@ INSTALL
        kiln\mods\worst-map-hd\...           optional Kiln settings entry
 4. Start the game and open the map (M).
 
-With The Worst Map Mod: it needs a newer The Worst Map Mod than 1.4.4 to find the pictures in
+With The Worst Map Mod: it needs The Worst Map Mod 1.4.5 or newer to find the pictures in
 greeneye\hd-map. Update it together with this.
 
 Updating from 1.2.0 or older: after copying, delete the old pictures hdworld.pak and
@@ -55,7 +61,7 @@ map changes.
   With a controller: View on the World Map, then D-pad and A, B to close.
   The bottom hint bar shows the key.
 - World Map rows: HD Map on/off, Day and Night Map, Shroud on the Map, Shroud Island
-  Borders, Base Photo.
+  Borders, Base Photo, Map Tips.
 - Minimap rows: Show Minimap (off at first) and its look: opacity, scale bar, distances,
   info bar, terrain, border (Thin or Ornate), rotation, player arrow, clock, position.
 - Moving the minimap: hold Shift+Alt in play, then drag it, drag its corner to resize, or

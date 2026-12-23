@@ -1,0 +1,8 @@
+- Day and Night Map (off by default): the map turns dark at nightfall and back at dawn, by the game's own clock. The night pictures are in this download.
+- Player name size: make other players' names on the maps smaller or larger, or hide them and keep the arrows. Thanks to Oller222 for the suggestion!
+- Map Tips: turn it off to hide the key hints along the bottom of the world map. The keys keep working.
+- One download for every way of installing: by hand, with Vortex or with Kiln's Add Mod. All pictures now sit in greeneye\hd-map. With The Worst Map Mod, update that mod to 1.4.5 at the same time.
+- A base photo is no longer retaken at every start of the game, only when it is ten minutes old. With Day and Night Map on, a midnight photo is taken as well.
+- Reported bugs fixed: the HD map could switch off and stay off until a restart (IsaacOscar).
+- Fixed base photos of one world being removed or mixed up after switching to another.
+- Fixed the optional Kiln settings not loading after a fresh install.
