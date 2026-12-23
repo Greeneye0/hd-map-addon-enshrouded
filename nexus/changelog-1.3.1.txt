@@ -1,0 +1,3 @@
+- The open World Map no longer slows the game down. A check added in 1.3.0 could take 15 ms of every frame (reported by aerospace).
+- The pale borders around Shroud islands are smooth now instead of blocky (reported by IsaacOscar).
+- The pictures haven't changed. If you use The Worst Map Mod, updating that mod to 1.4.6 is enough to get both fixes.

@@ -4,11 +4,13 @@ Use aerial images on the world map and minimap. Importing your settings now pres
 
 ## One ZIP for standalone and Kiln
 
-[HD Map 1.3.0](https://www.nexusmods.com/enshrouded/mods/515?tab=files) works on its own in single player, hosted worlds and on dedicated servers. Only the player using the map needs to install it. The Worst Map Mod and Kiln are both optional.
+[HD Map 1.3.1](https://www.nexusmods.com/enshrouded/mods/515?tab=files) works on its own in single player, hosted worlds and on dedicated servers. Only the player using the map needs to install it. The Worst Map Mod and Kiln are both optional.
 
 **Standalone** — Close Enshrouded and extract the entire HD Map ZIP beside `enshrouded.exe`, keeping the folders intact. The pictures are in `greeneye/hd-map`. With The Worst Map Mod, use version 1.4.5 or newer.
 
 **Kiln** — Import the ZIP with **Add Mod** and enable HD Map. Enter a world before changing the settings. If The Worst Map Mod is installed, it handles both maps using the same pictures.
+
+**New in 1.3.1** — The open World Map no longer slows the game down, thanks to a report by aerospace, and the borders around Shroud islands are smooth, reported by IsaacOscar. With The Worst Map Mod, updating that mod to 1.4.6 is enough.
 
 **New in 1.3.0** — Day and Night Map (off by default) turns the map dark from nightfall until dawn. Player name size under Minimap scales other players’ names on both maps from 0% to 150%. Set it to 0% to hide the names and keep the arrows. Thanks to Oller222 for the suggestion!
 
