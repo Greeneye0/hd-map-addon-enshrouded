@@ -1,0 +1,3 @@
+- Base photos keep their own colors. A base that fills the photo no longer turns green like the grass under it, and night photos lose their purple cast (reported by FWSWBN).
+- To retake a photo right away, open the World Map in your base and press Update next to Base Photo in the settings.
+- The pictures of the world haven't changed. If you use The Worst Map Mod, updating that mod to 1.4.7 is enough to get this fix.
