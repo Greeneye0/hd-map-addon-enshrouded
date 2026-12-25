@@ -1,0 +1,3 @@
+- The HD map no longer turns itself off after two short sessions. Leaving the game normally doesn't count as a crash anymore, and after two real crashes in a row it stays off for one session only (thanks to a report by xdevourx).
+- If your HD map disappeared after the last update, this update brings it back.
+- The pictures of the world haven't changed. If you use The Worst Map Mod, updating that mod to 1.4.8 is enough to get this fix.
