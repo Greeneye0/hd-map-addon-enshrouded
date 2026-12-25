@@ -1,0 +1,4 @@
+- Base Photo > Update now also works in the Settings you open while playing, where it was always gray. The photo is taken the next time you open the World Map in that base (reported by IsaacOscar).
+- If you close the map before a photo you asked for is done, it's taken the next time you open the map there.
+- When you aren't in one of your bases, a line under Base Photo says so.
+- The pictures of the world haven't changed. If you use The Worst Map Mod, updating that mod to 1.4.9 is enough to get this fix.
