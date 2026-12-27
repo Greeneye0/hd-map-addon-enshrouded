@@ -4,11 +4,13 @@ Use aerial images on the world map and minimap. Importing your settings now pres
 
 ## One ZIP for standalone and Kiln
 
-[HD Map 1.3.4](https://www.nexusmods.com/enshrouded/mods/515?tab=files) works on its own in single player, hosted worlds and on dedicated servers. Only the player using the map needs to install it. The Worst Map Mod and Kiln are both optional.
+[HD Map 1.3.5](https://www.nexusmods.com/enshrouded/mods/515?tab=files) works on its own in single player, hosted worlds and on dedicated servers. Only the player using the map needs to install it. The Worst Map Mod and Kiln are both optional.
 
 **Standalone** — Close Enshrouded and extract the entire HD Map ZIP beside `enshrouded.exe`, keeping the folders intact. The pictures are in `greeneye/hd-map`. With The Worst Map Mod, use version 1.4.5 or newer.
 
 **Kiln** — Import the ZIP with **Add Mod** and enable HD Map. Enter a world before changing the settings. If The Worst Map Mod is installed, it handles both maps using the same pictures.
+
+**New in 1.3.5** — Base Photo > Update now works however you open the map, also through the inventory with a controller, thanks to a report by IsaacOscar. The language follows the game's own setting (reported by hshemaleh), Shroud that Deshrouded 1.1.0 cleared for good is gone from both maps, and settings changed in the Kiln launcher reach the game (thanks to JoteRuso). With The Worst Map Mod, update that mod to 1.5.0.
 
 **New in 1.3.4** — Base Photo > Update now also works in the Settings you open while playing, thanks to a report by IsaacOscar. The photo is taken the next time you open the World Map in that base. With The Worst Map Mod, updating that mod to 1.4.9 is enough.
 
@@ -51,7 +53,7 @@ One ZIP includes the pictures and optional Kiln controls.
 
 With TWMM's Kiln controls installed, you can also go to **Settings → The Worst Map Mod → World Map**. The first rows control the HD map and Shroud coverage. Use **HD map links** to open the add-on settings or visit Nexus Mods.
 
-**Disable HD Map** returns both maps to ordinary terrain. The Kiln entry stays loaded so you can turn the photos back on. Restart the game after changing image packs. No additional keys, server install or separate copy of the images is required. The original standalone ZIP still works without Kiln.
+Turning **Use HD Map** off returns both maps to ordinary terrain. The Kiln entry stays loaded so you can turn the photos back on. Restart the game after changing image packs. No additional keys, server install or separate copy of the images is required. The original standalone ZIP still works without Kiln.
 
 ### Build the Kiln download
 

@@ -32,9 +32,7 @@ public sealed class HDMod : Mod
     MemoryMappedFile? file;
     MemoryMappedViewAccessor view = null!;
     ModConfig<HDSettings> config = null!;
-    MenuEntry? button;
-    int requested, lastEnabled, lastShroud, lastNight, lastNames, lastTips, status;
-    bool? displayed;
+    int lastEnabled, lastShroud, lastNight, lastNames, lastTips, status;
     long next;
 
     public override void OnLoad()
@@ -54,6 +52,14 @@ public sealed class HDMod : Mod
         lastNight = config.Value.DayNightMap ? 1 : 0;
         lastNames = config.Value.PlayerNameSize;
         lastTips = config.Value.MapTips ? 1 : 0;
+        var saved = LoadSynced();
+        if (saved.Length == 5) {
+            lastEnabled = saved[0];
+            lastShroud = saved[1];
+            lastNight = saved[2];
+            lastTips = saved[3];
+            lastNames = saved[4];
+        }
         file = MemoryMappedFile.CreateNew(@"Local\WorstMap.HD.1." + Environment.ProcessId,4120);
         view = file.CreateViewAccessor();
         var bytes = Encoding.Unicode.GetBytes(dir + "\0");
@@ -62,17 +68,48 @@ public sealed class HDMod : Mod
         Context.Tick.Pre += Tick;
     }
 
-    void ShowButton(bool enabled)
+    // The values the native mod last confirmed, kept between game starts in this mod's Kiln data
+    // folder. A setting changed in the Kiln launcher while the game was closed differs from them,
+    // so the first sync sends it to the mod; a setting that did not change in Kiln follows the
+    // mod's own file, as before. With no file yet (first start of this version) the mod's file wins.
+    const string SyncedHeader = "synced 1";
+    string syncedText = "";
+    string SyncedPath => Path.Combine(Context.DataDirectory,"synced-"+PathKey(config.FilePath)+".txt");
+    // One memory per settings file: Kiln profiles keep their own settings but share the data folder.
+    internal static string PathKey(string path)
     {
-        if (displayed == enabled) return;
-        string text = enabled ? "Disable HD Map" : "Enable HD Map";
-        Action click = () => Interlocked.Exchange(ref requested, enabled ? 1 : 2);
-        if (button == null) button = Ui.Menus.Add(MenuLocation.PauseMenu,text,click);
-        else {
-            button.OnClick = click;
-            button.Text = text;
-        }
-        displayed = enabled;
+        uint h = 2166136261;
+        foreach (char c in path.ToUpperInvariant()) h = (h^c)*16777619;
+        return h.ToString("x8");
+    }
+
+    internal static int[] ParseSynced(string text)
+    {
+        var parts = text.Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length < 2 || parts[0]+" "+parts[1] != SyncedHeader) return Array.Empty<int>();
+        var values = new int[parts.Length-2];
+        for (int i=0; i<values.Length; i++)
+            if (!int.TryParse(parts[i+2],out values[i])) return Array.Empty<int>();
+        return values;
+    }
+
+    int[] LoadSynced()
+    {
+        try {
+            var path = SyncedPath;
+            if (!File.Exists(path)) return Array.Empty<int>();
+            syncedText = File.ReadAllText(path).Trim();
+            return ParseSynced(syncedText);
+        } catch (Exception) { return Array.Empty<int>(); }
+    }
+
+    void SaveSynced()
+    {
+        string text = SyncedHeader+" "+string.Join(" ",new[] { lastEnabled,lastShroud,lastNight,lastTips,lastNames });
+        if (text == syncedText) return;
+        try { Directory.CreateDirectory(Context.DataDirectory); File.WriteAllText(SyncedPath,text); }
+        catch (Exception e) { Log.Warn("Could not keep the synced settings: "+e.Message); }
+        syncedText = text;
     }
 
     // Import native preferences first. A player edit wins over the snapshot.
@@ -98,8 +135,7 @@ public sealed class HDMod : Mod
         }
         if (ready != 1) return;
         var settings = config.Value;
-        int action = Interlocked.Exchange(ref requested,0);
-        int want = action == 0 ? (settings.UseHDMap ? 1 : 0) : action-1;
+        int want = settings.UseHDMap ? 1 : 0;
         bool enabled = Sync(8,want,ref lastEnabled) == 1;
         // Deshrouded can supply whole percentages between the map slider's
         // five-point steps. Only snap an edit, never the snapshot we just read.
@@ -146,13 +182,13 @@ public sealed class HDMod : Mod
             settings.MapTips = tips;
             config.Save();
         }
-        if (view.ReadInt32(16)==0) ShowButton(view.ReadInt32(8)!=0);
+        // Keep only values the mod confirmed: no request may still be waiting.
+        if (view.ReadInt32(16)==0 && view.ReadInt32(20)==0 && view.ReadInt32(4100)==0 && view.ReadInt32(4108)==0 && view.ReadInt32(4116)==0) SaveSynced();
     }
 
     public override void OnUnload()
     {
         Context.Tick.Pre -= Tick;
-        button?.Dispose();
         view?.Dispose();
         file?.Dispose();
     }

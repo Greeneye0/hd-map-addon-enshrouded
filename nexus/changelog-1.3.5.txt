@@ -1,0 +1,5 @@
+- Base Photo > Update now works however you open the map. It was gray when a controller player got there through the inventory, and automatic base photos weren't taken that way either (reported by IsaacOscar).
+- The mod's language follows the language set in the game, not only Steam's (reported by hshemaleh).
+- With Deshrouded 1.1.0, Shroud it cleared for good is gone from the HD map and minimap as well.
+- Kiln: a setting changed in the launcher now reaches the game (thanks to a report by JoteRuso), and the extra button in the pause menu is gone.
+- The pictures of the world haven't changed. If you use The Worst Map Mod, update that mod to 1.5.0: it draws both maps.
