@@ -9,9 +9,10 @@
 # Needs: the game in a world it hosts, map mod dev build (live view), Quick Deposit dev bridge, Embervale Teleport.
 import sys, os, json, math, subprocess, time, shutil, numpy as np
 E = os.path.dirname(os.path.abspath(__file__))
-MCP = os.environ.get('ENSHROUDED_MCP', r'..\QuickDeposit\tools\mcp')  # the dev bridge's folder
+MCP = os.environ.get('ENSHROUDED_MCP', r'..\QuickDeposit\tools\mcp')  # the dev bridge's folder (not included)
 RES = r'C:\mods\enshrouded\UnlockMapMarkers\tools\resources'
 W = os.path.join(E, 'world'); os.makedirs(W, exist_ok=True)
+HOUR = os.environ.get('HDW_HOUR', '12')   # the held clock: 12 for the day map, 0 for the night map (2026-12-18)
 STEP, HALF, WORLD = 1360, 720, 10240
 ROWS = [-625, -375, -125, 125, 375, 625]; COLS = [-600, -200, 200, 600]
 
@@ -156,7 +157,7 @@ def run(first=0, count=10**6):
     todo = [b for b in blocks if not os.path.exists(os.path.join(W, 'b_%d_%d' % (b['i'], b['j']), 'shots.json'))][first:first + count]
     print(len(todo), 'blocks to capture', flush=True)
     if not todo: return
-    shoot('hud', 'hide'); shoot('time', 'set', '12')
+    shoot('hud', 'hide'); shoot('time', 'set', HOUR)
     # (shoot.py world shoot = no weather, pacified: its Quick Deposit hooks were not installed on 2026-12-10, so not used)
     jobs = []
     try:
@@ -231,7 +232,7 @@ def flyrun(count=10**6):
     allb = json.load(open(os.path.join(W, 'plan.json')))
     todo = [b for b in allb if 'high' in b and not os.path.exists(os.path.join(W, 'b_%d_%d' % (b['i'], b['j']), 'shots.json'))]
     print(len(todo), 'blocks by air', flush=True)
-    shoot('hud', 'hide'); shoot('time', 'set', '12'); jobs = []; done = 0
+    shoot('hud', 'hide'); shoot('time', 'set', HOUR); jobs = []; done = 0
     try:
         while todo and done < count:
             q = position(); todo.sort(key=lambda b: math.hypot(b['cx'] - q[0], b['cz'] - q[2])); b = todo.pop(0)
@@ -297,7 +298,7 @@ def edgerun():
     allb = {(b['i'], b['j']): b for b in json.load(open(os.path.join(W, 'plan.json')))}
     plan = [e for e in json.load(open(os.path.join(OUT, 'edge_plan.json'))) if e['stops'] and not os.path.exists(os.path.join(OUT, 'b_%d_%d' % (e['i'], e['j']), 'shots.json'))]
     print(len(plan), 'edge blocks', flush=True)
-    shoot('hud', 'hide'); shoot('time', 'set', '12'); jobs = []
+    shoot('hud', 'hide'); shoot('time', 'set', HOUR); jobs = []
     try:
         while plan:
             q = position(); plan.sort(key=lambda e: math.hypot(e['stops'][0]['at'][0] - q[0], e['stops'][0]['at'][1] - q[2])); e = plan.pop(0)
@@ -343,10 +344,91 @@ def edgerun():
         for j in jobs: j.wait()
     print('edgerun done', flush=True)
 
+# --- by teleport (2026-12-12): flight on, then Hollow Halls Progression's dev goto (greeneye\hollow-halls-progression\goto.txt,
+# "x y z") puts the character straight at the hover point over the block's centre, no cast, no landing (with no ground
+# within 3 m of y it keeps y as given). Weather locked first: shoot.py world shoot (weather Disabled, enemies pacified,
+# Shroud timer x10), clock held at noon.
+#   set HDW_OUT=world5\shots  then  python world_capture.py tprun [count]   (resumable; restore when done)
+GAME = r'C:\Program Files (x86)\Steam\steamapps\common\Enshrouded'
+GOTO = os.path.join(GAME, 'greeneye', 'hollow-halls-progression', 'goto.txt')
+TOP = 2150.0   # above ~2,500 m the game puts the character back in the starting vault (2026-12-11)
+PERSHOT = os.environ.get('HDW_PERSHOT') == '1'
+def goto(x, y, z, what):
+    open(GOTO, 'w').write('%.1f %.1f %.1f\n' % (x, y, z))
+    t0 = time.time()
+    while time.time() - t0 < 40:
+        time.sleep(1.0); q = position()
+        if q and abs(q[0] - x) < 3 and abs(q[2] - z) < 3 and abs(q[1] - y) < 3:
+            time.sleep(1.0); q2 = position()   # (still there: flight holds it, no fall)
+            if q2 and abs(q2[1] - y) < 3: return q2
+    raise SystemExit('STOP: the goto to %s (%.0f, %.0f, %.0f) did not arrive or did not hold (at %s)' % (what, x, y, z, position()))
+
+def shroud_at(x, z):
+    lvl = np.load(os.path.join(E, 'fogzone_level.npy'), mmap_mode='r')
+    return int(lvl[min(int(z), WORLD - 1), min(int(x), WORLD - 1)]) > 0
+
+def tp_block(b):
+    name = 'b_%d_%d' % (b['i'], b['j']); out = os.path.join(OUT, name); os.makedirs(out, exist_ok=True)
+    cx, cz = min(max(b['cx'], 60), WORLD - 60), min(max(b['cz'], 60), WORLD - 60)
+    hb = min(b['high'] + 60, TOP)
+    dist = min(1500.0, max(400.0, b['low'] + 1700 - hb))
+    if os.environ.get('HDW_DIST'): dist = float(os.environ['HDW_DIST'])   # a higher take for peaks near the camera (2026-12-12)
+    view_off(); time.sleep(1.0)
+    q = goto(cx, hb, cz, name)
+    setup_view(); live('%d' % dist); time.sleep(8)
+    targets = []
+    for r, dz in enumerate(ROWS):
+        for dx in (COLS if r % 2 == 0 else COLS[::-1]):
+            if b['cx'] + dx - 423 < WORLD and b['cz'] + dz - 264 < WORLD: targets.append((b['cx'] + dx, b['cz'] + dz))
+    shots = []; t0 = time.time()
+    for n, (x, z) in enumerate(targets):
+        if PERSHOT:   # the character under every shot: each shot sees it from the same place (2026-12-12: a haze went with the camera's distance from it)
+            gx, gz = min(max(x, 60), WORLD - 60), min(max(z, 60), WORLD - 60)
+            q = goto(gx, hb, gz, '%s shot %d' % (name, n))
+            live('panto %.2f %.2f' % (x - q[0], z - q[2])); time.sleep(9 if n == 0 else 5.0)
+            q = position()
+            if not q or abs(q[0] - gx) > 5 or abs(q[2] - gz) > 5 or abs(q[1] - hb) > 5: raise SystemExit('STOP: the character left the shot point (%s)' % (q,))
+        else:
+            q = position()
+            if not q or abs(q[0] - cx) > 5 or abs(q[2] - cz) > 5 or abs(q[1] - hb) > 5: raise SystemExit('STOP: the character left the hover point (%s)' % (q,))
+            live('panto %.2f %.2f' % (x - q[0], z - q[2])); time.sleep(9 if n == 0 else 4.0)
+        r = subprocess.run([os.path.join(MCP, 'capture-game-window.exe'), '--scale', '1'], capture_output=True, text=True)
+        if r.returncode: raise SystemExit('STOP: screen capture failed: ' + r.stderr[:200])
+        f = 'shot_%02d.png' % n; shutil.move(json.loads(r.stdout)['path'], os.path.join(out, f))
+        if n in (0, 12) and hud_shows(os.path.join(out, f)): raise SystemExit('STOP: the HUD is in the picture (%s)' % f)
+        shots.append({'file': f, 'x': x, 'y': q[1] + dist + 1.5, 'z': z, 'kind': 'grid'})
+    view_off()
+    json.dump({'player': list(q), 'centre': [b['cx'], b['cz']], 'fov': 20, 'shots': shots, 'heights': os.path.join(W, b['heights']), 'hx0': b['hx0'], 'hz0': b['hz0']},
+              open(os.path.join(out, 'shots.json'), 'w'), indent=1)
+    print(name, '%d shots in %.0f s, hover %.0f m, camera %.0f m over it' % (len(shots), time.time() - t0, hb, dist), flush=True)
+    return time.time() - t0
+
+def tprun(count=10**6):
+    """flight must be ON already; weather locked (shoot.py world shoot)"""
+    allb = json.load(open(os.path.join(W, 'plan.json')))
+    todo = [b for b in allb if (not ONLY or (b['i'], b['j']) in ONLY) and not os.path.exists(os.path.join(OUT, 'b_%d_%d' % (b['i'], b['j']), 'shots.json'))]
+    print(len(todo), 'blocks by teleport into', OUT, flush=True)
+    shoot('hud', 'hide'); shoot('time', 'set', HOUR); done = 0; inShroud = 0.0
+    try:
+        while todo and done < count:
+            q = position(); todo.sort(key=lambda b: math.hypot(b['cx'] - q[0], b['cz'] - q[2])); b = todo.pop(0)
+            took = tp_block(b); done += 1
+            if shroud_at(b['cx'], b['cz']): inShroud += took + 15
+            else: inShroud = max(0.0, inShroud - took * 2)
+            if inShroud > 20 * 60:   # (the timer runs in the air too; x10 makes it long, but rest anyway)
+                print('resting out of the Shroud', flush=True)
+                lvl = np.load(os.path.join(E, 'fogzone_level.npy'), mmap_mode='r'); s = np.asarray(lvl[::40, ::40]) == 0
+                zs, xs = np.nonzero(s); d = np.hypot(xs * 40 + 20 - b['cx'], zs * 40 + 20 - b['cz']); k = int(np.argmin(d))
+                goto(xs[k] * 40 + 20.0, TOP, zs[k] * 40 + 20.0, 'rest'); time.sleep(180); inShroud = 0.0
+    finally:
+        try: view_off()
+        except BaseException as e: print('view off failed:', e)
+    print('tprun done', flush=True)
+
 def restore():
     view_off()
     for v in ('shroud 1', 'clean 0'): live(v)
-    shoot('time', 'resume'); shoot('hud', 'show')
+    shoot('time', 'resume'); shoot('hud', 'show'); shoot('world', 'restore')   # (weather, pacify, Shroud timer back)
     print('restored')
 
 if __name__ == '__main__':
@@ -356,5 +438,6 @@ if __name__ == '__main__':
     elif a[:1] == ['flyrun']: flyrun(*(int(v) for v in a[1:2]))
     elif a[:1] == ['edgeplan']: edge_plan()
     elif a[:1] == ['edgerun']: edgerun()
+    elif a[:1] == ['tprun']: tprun(*(int(v) for v in a[1:2]))
     elif a[:1] == ['restore']: restore()
     else: print(__doc__ or 'usage: plan | run [first [count]] | restore')

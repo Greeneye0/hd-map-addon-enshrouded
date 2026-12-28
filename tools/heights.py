@@ -6,7 +6,7 @@ import sys, os, ctypes, struct, time, numpy as np
 sys.path.insert(0, '.')
 import struct as _s
 from kfclib import read_content
-W = open('world_now.bin', 'rb').read()
+W = open('world_now.bin', 'rb').read()   # the game's voxel world resource, taken out of its own files (not included)
 def tile(L, tx, tz):
     o = 0x1040 + L*0x18
     tc = _s.unpack_from('<2I', W, o+8); rel, cnt = _s.unpack_from('<iI', W, o+16)

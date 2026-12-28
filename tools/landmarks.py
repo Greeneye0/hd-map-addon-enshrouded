@@ -1,5 +1,5 @@
 # Tall landmarks (the seven spires, ~200 m): in the grid shots a tower leans away from the shot's middle, and where two
-# shots join its top stands twice (the user, 2026-12-11: "Spire issue again"). Each gets its own shot from straight
+# shots join its top stands twice (2026-12-11). Each gets its own shot from straight
 # above, laid over the finished block pictures round it (full within NEAR m of its middle, faded out by FAR m, its
 # brightness matched to the block on the ring between).
 #   python landmarks.py shoot [name ...]   the shots that the character's place reaches (pan +-1450 m); world\landmarks\
@@ -7,9 +7,14 @@
 import sys, os, json, math, time, shutil, subprocess, pickle
 import numpy as np
 import world_capture as w
-L = os.path.join(w.W, 'landmarks'); os.makedirs(L, exist_ok=True)
+# HDW_L = the shots' folder (default world\landmarks; world_night\landmarks for the night map, with HDW_HOUR=0)
+L = os.path.abspath(os.environ['HDW_L']) if os.environ.get('HDW_L') else os.path.join(w.W, 'landmarks'); os.makedirs(L, exist_ok=True)
 BOX = pickle.load(open(os.path.join(w.RES, 'spire_boxes.pkl'), 'rb'))   # name: x0, z0, x1, z1, y base, y top
-NEAR, FAR, PPM = 70.0, 115.0, 2.0   # (the tower alone: far from the character the ground is drawn coarser)
+# The eighth spire, missing from spire_boxes.pkl (2026-12-19); its top from the heights
+BOX.setdefault('s_eighth', (3299.0, 5442.0, 3539.0, 5682.0, 660.0, 852.0))
+NEAR, FAR, PPM = 70.0, 115.0, float(os.environ.get('HDW_PPM', '2'))   # (the tower alone: far from the character the ground is drawn coarser)
+# apply: HDW_W = the block pictures' folder (default world\; the plan, heights and landmark shots stay in world\)
+PW = os.path.abspath(os.environ['HDW_W']) if os.environ.get('HDW_W') else w.W
 WIN = 230.0
 def mid(n): b = BOX[n]; return (b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0
 def shoot(names):
@@ -32,13 +37,13 @@ def shoot(names):
         w.view_off(); w.shoot('time', 'resume'); w.shoot('hud', 'show')
 def apply(names):
     import cv2, stitch
-    plan = json.load(open(os.path.join(w.W, 'plan.json'))); keep = os.path.join(w.W, 'pre_landmark'); os.makedirs(keep, exist_ok=True)
+    plan = json.load(open(os.path.join(w.W, 'plan.json'))); keep = os.path.join(PW, 'pre_landmark'); os.makedirs(keep, exist_ok=True)
     for n in names:
         if not os.path.exists(os.path.join(L, n + '.json')): continue
         c = json.load(open(os.path.join(L, n + '.json'))); img = cv2.imread(os.path.join(L, n + '.png')); f = 800 / math.tan(math.radians(c['fov'] / 2))
         f *= img.shape[0] / 1600.0
         for b in plan:
-            name = 'b_%d_%d' % (b['i'], b['j']); jp = os.path.join(w.W, name + '.jpg')
+            name = 'b_%d_%d' % (b['i'], b['j']); jp = os.path.join(PW, name + '.jpg')
             x0, z0 = b['cx'] - 720, b['cz'] - 720
             if not os.path.exists(jp) or not (x0 - FAR < c['x'] < x0 + 1440 + FAR and z0 - FAR < c['z'] < z0 + 1440 + FAR): continue
             if not os.path.exists(os.path.join(keep, name + '.jpg')): shutil.copy(jp, os.path.join(keep, name + '.jpg'))
@@ -56,10 +61,10 @@ def apply(names):
             ga = cv2.cvtColor(o, cv2.COLOR_BGR2GRAY).astype(np.float32); gb = cv2.cvtColor(base[py:py + o.shape[0], px:px + o.shape[1]], cv2.COLOR_BGR2GRAY).astype(np.float32)
             if ga.shape == gb.shape:
                 dd = np.hypot(xs[None, :] - c['x'], zs[:, None] - c['z']); mk = ((dd > FAR) & ok).astype(np.float32)
-                hp = lambda g: (g - cv2.GaussianBlur(g, (0, 0), 12)) * mk
+                hp = lambda g: (g - cv2.GaussianBlur(g, (0, 0), 6 * PPM)) * mk
                 (sx, sy), resp = cv2.phaseCorrelate(hp(ga), hp(gb), cv2.createHanningWindow(ga.shape[::-1], cv2.CV_32F))
                 print('  shift %.1f, %.1f px (response %.2f)' % (sx, sy, resp))
-                if resp > 0.05 and abs(sx) < 40 and abs(sy) < 40:
+                if resp > 0.05 and abs(sx) < 20 * PPM and abs(sy) < 20 * PPM:
                     o, ok, _, _ = stitch.rectify(img, (c['x'] + sx / PPM, c['y'], c['z'] - sy / PPM), f, hm, xs, zs)
             px = int(round((ax0 - x0) * PPM)); py = int(round((z0 + 1440 - az1) * PPM)); hh, ww = o.shape[:2]
             part = base[py:py + hh, px:px + ww].astype(np.float32); o = o[:part.shape[0], :part.shape[1]].astype(np.float32); ok = ok[:part.shape[0], :part.shape[1]]
@@ -119,6 +124,31 @@ def tour(names):
         if q:
             leg = leg_to(q, 2240, 880); w.fly_to(q[0], q[2], leg, 'leg height'); w.fly_to(2240, 880, leg, 'home'); print('home', w.fly_to(2240, 880, 915, 'low'), flush=True)
         w.hold('off'); w.shoot('time', 'resume'); w.shoot('hud', 'show')
+def tpshoot(names):
+    """flight must be ON, weather locked. By teleport: the character straight over each spire (60 m over its top), one
+    shot down at the held hour HDW_HOUR (2026-12-19, the night map's spires)."""
+    left = [n for n in names if not os.path.exists(os.path.join(L, n + '.json'))]
+    print('by teleport into', L, 'at hour', w.HOUR, left, flush=True)
+    w.shoot('hud', 'hide'); w.shoot('time', 'set', w.HOUR)
+    try:
+        for n in left:
+            x, z = mid(n); hb = min(BOX[n][5] + 60.0, w.TOP)
+            w.view_off(); time.sleep(1.0)
+            q = w.goto(x, hb, z, n)
+            dist = min(2000.0, max(400.0, BOX[n][5] + 1300.0 - q[1]))
+            w.setup_view(); w.live('%d' % dist); w.live('panto %.2f %.2f' % (x - q[0], z - q[2])); time.sleep(14)
+            q2 = w.position()
+            if not q2 or abs(q2[0] - x) > 5 or abs(q2[2] - z) > 5 or abs(q2[1] - hb) > 5: raise SystemExit('STOP: left the hover point %s' % (q2,))
+            r = subprocess.run([os.path.join(w.MCP, 'capture-game-window.exe'), '--scale', '1'], capture_output=True, text=True)
+            if r.returncode: raise SystemExit('STOP: screen capture failed: ' + r.stderr[:200])
+            f = os.path.join(L, n + '.png'); shutil.move(json.loads(r.stdout)['path'], f)
+            if w.hud_shows(f): os.remove(f); raise SystemExit('STOP: the HUD is in the picture')
+            json.dump({'x': x, 'y': q[1] + dist + 1.5, 'z': z, 'fov': 20}, open(os.path.join(L, n + '.json'), 'w'))
+            print(n, 'camera %.0f m over its top' % (q[1] + dist - BOX[n][5]), flush=True)
+    finally:
+        try: w.view_off()
+        except BaseException as ex: print('view off failed:', ex)
+    print('tpshoot done', flush=True)
 if __name__ == '__main__':
     names = sys.argv[2:] or list(BOX)
-    {'shoot': shoot, 'apply': apply, 'tour': tour}[sys.argv[1]](names)
+    {'shoot': shoot, 'apply': apply, 'tour': tour, 'tpshoot': tpshoot}[sys.argv[1]](names)

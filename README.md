@@ -68,15 +68,53 @@ From this checkout, run `./kiln/build.ps1` on Windows with a .NET SDK, Python 3.
 
 ## How it was made
 
-Every picture is a screenshot of the game with the camera looking straight down at noon. The world was shot in 64 blocks of 24 pictures each and laid on the game's own ground heights. Blocks under a cloud shadow were shot again and the clearest take kept. The seven Ancient Spires each have a shot of their own from directly above.
+Every picture is a screenshot of the game with the camera looking straight down, at noon for the day map and at midnight for the night map. The world was shot in 64 blocks of up to 24 pictures each and laid on the game's own ground heights. Blocks under a cloud shadow were shot again and the clearest take kept. The Ancient Spires each have a shot of their own from directly above.
 
-The scripts are in `tools/`. They drive a development build of the map mod and are kept here as a record; they are not needed to use the add-on.
+The day map holds 4 pixels a meter. The screenshots behind it hold about 2.7, so finer detail needs new shots from closer up: about four times as many for twice the detail.
 
-| Script | What it does |
-| --- | --- |
-| `world_capture.py` | plans the blocks and takes the shots |
-| `stitch.py`, `world_stitch.py` | lay the shots on the ground heights, one picture per block |
-| `world_merge.py` | merges repeat takes of a block |
-| `landmarks.py` | the straight-down shots of the spires |
-| `make_hdworld_pack.py` | balances the blocks and writes `hdworld.pak` and `hdzones.bin` |
-| `make_nexus_images_hdmap.py` | the listing images |
+| Script in `tools/` | What it does | Can you run it? |
+| --- | --- | --- |
+| `unpack_hdmap.py` | takes the released `hdworld.pak` and `hdzones.bin` apart | yes |
+| `make_hdworld_pack.py` | blends pictures and writes `hdworld.pak` and `hdzones.bin` | yes |
+| `strip_lod0.py` | drops the finest level of a pack (how the night pack ships) | yes |
+| `world_capture.py`, `reshoot_high.py`, `landmarks.py` | plan the blocks and take the shots | no |
+| `heights.py` | reads the ground heights from the game's voxel data | no |
+| `stitch.py`, `world_stitch.py`, `world_merge.py` | lay the shots on the ground heights and merge repeat takes | needs your own shots and heights |
+| `make_nexus_images_hdmap.py` | the listing images | no |
+
+The capture scripts are here as a record. They need development tools for the camera, flight and weather that aren't published, and data taken from the game's own files.
+
+## Make your own pictures
+
+You can change the released pictures or replace them with your own, at a higher resolution if you like. You need Python 3 with `numpy` and `opencv-python`. Run these in `tools/`, with `hdworld.pak` and `hdzones.bin` from the `greeneye/hd-map` folder of the download.
+
+1. Rebuild the Shroud zone data. This writes `fogzone_level.npy` and `fogZoneNormal.png` beside the scripts.
+
+   ```
+   python unpack_hdmap.py zones hdzones.bin
+   ```
+
+2. Export the pictures, either the whole world (100 pictures, about 400 MB) or only the squares that touch an area, given as west, south, east and north in the World Map's coordinates.
+
+   ```
+   python unpack_hdmap.py pictures hdworld.pak mypictures 3400 1100 4000 1700
+   ```
+
+3. Edit, enlarge or replace the `.jpg` files. Each has a `.json` beside it with its west and south edge in meters and its pixels per meter (`ppm`). If you double a picture's size, double its `ppm` too. Pure black means "no picture here".
+
+4. Build the new pack. `HDW_PPM` is the finest level's pixels per meter, `HDW_W` the folder with your pictures. `HDW_NOSEA` skips a color correction the released pictures already have.
+
+   ```powershell
+   $env:HDW_PPM = 8; $env:HDW_W = "mypictures"; $env:HDW_NOSEA = 1
+   python make_hdworld_pack.py mypack world
+   ```
+
+5. Close the game, keep a copy of the original `hdworld.pak`, and put yours in its place. If there is also an `hdworld.pak` in `greeneye/unlock-map-markers`, The Worst Map Mod uses that one first.
+
+Good to know:
+
+- Try a small area first. Where your pack has no pictures, the map shows the game's own terrain.
+- `HDW_PPM` can be 1, 2, 4 or 8. Keep the pack under 4 GB.
+- The mod loads the level that suits the zoom. At 2560x1600 even the closest zoom uses the 4 pixel level; by calculation, an 8 pixel level comes in on a 4K screen, zoomed all the way in.
+- The night pictures only work next to a day pack with the same resolution. Otherwise the map stays on the day pictures.
+- The file formats are described at the top of `make_hdworld_pack.py`.

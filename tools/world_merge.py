@@ -2,7 +2,7 @@
 # with the most fine detail wins. A cloud shadow and fog both flatten the fine detail, so the clear take wins either way.
 # The first take is kept as world\takes\t1\b_i_j.jpg. usage: python world_merge.py [i,j ...]   (default: every block with a take)
 import sys, os, glob, shutil, cv2, numpy as np
-E = os.path.dirname(os.path.abspath(__file__)); W = os.path.join(E, 'world'); T = os.path.join(W, 'takes')
+E = os.path.dirname(os.path.abspath(__file__)); W = os.path.abspath(os.environ['HDW_W']) if os.environ.get('HDW_W') else os.path.join(E, 'world'); T = os.path.join(W, 'takes')
 def detail(img):
     lum = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32)
     hp = lum - cv2.GaussianBlur(lum, (0, 0), 4); e = cv2.GaussianBlur(hp * hp, (0, 0), 60)
