@@ -4,11 +4,13 @@ Use aerial images on the world map and minimap. Importing your settings now pres
 
 ## One ZIP for standalone and Kiln
 
-[HD Map 1.4.0](https://www.nexusmods.com/enshrouded/mods/515?tab=files) works on its own in single player, hosted worlds and on dedicated servers. Only the player using the map needs to install it. The Worst Map Mod and Kiln are both optional.
+[HD Map 1.4.1](https://www.nexusmods.com/enshrouded/mods/515?tab=files) works on its own in single player, hosted worlds and on dedicated servers. Only the player using the map needs to install it. The Worst Map Mod and Kiln are both optional.
 
 **Standalone** — Close Enshrouded and extract the entire HD Map ZIP beside `enshrouded.exe`, keeping the folders intact. The pictures are in `greeneye/hd-map`. With The Worst Map Mod, use version 1.5.4 or newer.
 
 **Kiln** — Import the ZIP with **Add Mod** and enable HD Map. Enter a world before changing the settings. If The Worst Map Mod is installed, it handles both maps using the same pictures.
+
+**New in 1.4.1** — The Weather text under the minimap works again; since the game's December 1 update it always said "Clear". The coordinates under the minimap are about as large as the time. Both were reported by ewabs. The pictures haven't changed. With The Worst Map Mod, updating that mod to 1.5.5 is enough.
 
 **New in 1.4.0** — New pictures of the whole world, sharper at every zoom and without the pale haze some regions had. An optional extra download has 8 pixels a meter for 4K screens, suggested by IsaacOscar. The map gets sharp about twice as fast after moving or zooming, and base photos come out without haze or dust. The Kiln launcher tells you when a new version is out. With The Worst Map Mod, update that mod to 1.5.4.
 
@@ -26,7 +28,7 @@ Use aerial images on the world map and minimap. Importing your settings now pres
 
 ### 8 pixels a meter (optional)
 
-Only for 4K screens, from about 1,800 pixels high: twice the detail when you zoom all the way in. On smaller screens the map looks the same without it. Extract `HD-Map-8px-1.4.0.zip` (940 MB) beside `enshrouded.exe` as well. It adds `greeneye/hd-map/hdworld_8px.pak`; delete that file to remove it. In Kiln, add this ZIP after the first one. That needs Kiln 0.2.0-dev.33.39 or newer.
+Only for 4K screens, from about 1,800 pixels high: twice the detail when you zoom all the way in. On smaller screens the map looks the same without it. Extract [`HD-Map-8px-1.4.0.zip`](https://github.com/Greeneye0/hd-map-addon-enshrouded/releases/tag/v1.4.0) (940 MB, made for 1.4.0 and all newer versions) beside `enshrouded.exe` as well. It adds `greeneye/hd-map/hdworld_8px.pak`; delete that file to remove it. In Kiln, add this ZIP after the first one. That needs Kiln 0.2.0-dev.33.39 or newer.
 
 ### Switching from standalone to Kiln
 
