@@ -1,0 +1,6 @@
+- New pictures of the whole world, taken again from scratch: sharper at every zoom, and without the pale haze some regions had.
+- Optional download with 8 pixels a meter for 4K screens: twice the detail when you zoom all the way in (suggested by IsaacOscar).
+- The map gets sharp about twice as fast after moving or zooming.
+- Base photos: no more haze, dust or gray sky over your base, and night photos match the night map. A world with many bases no longer hitches when it loads. Older photos are taken again the next time you open the map there.
+- Kiln: the launcher tells you when a new version is out, and an update shows the new pictures even with an old copy in the game folder.
+- If you use The Worst Map Mod, update that mod to 1.5.4: it draws both maps.

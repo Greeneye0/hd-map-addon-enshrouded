@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.IO.MemoryMappedFiles;
 using System.Text;
+using System.Text.Json;
 using System.Threading;
 using Kiln;
 
@@ -39,11 +40,14 @@ public sealed class HDMod : Mod
     {
         // The pictures: beside this file (a Kiln library install), else where the zip puts them in the game folder
         // (since 1.2.0 this folder holds the settings only; 1.2.0's copy refused to load without them here).
+        // First where Kiln runs the map from: with an older copy unzipped by hand in the game folder that is Kiln's Library,
+        // and the old pictures were drawn after an update (2026-12-29). The map mod's folder last: it only has pictures from
+        // versions up to 1.2.0.
         string dir = "";
         string game = Path.GetDirectoryName(Environment.ProcessPath) ?? "";
-        foreach (string where in new[] { Path.GetFullPath(Context.Info.Directory), Path.Combine(game,"greeneye","unlock-map-markers"),
-                                         Path.Combine(game,"greeneye","hd-map") })
-            if (dir.Length == 0 && where.Length < 2036 && File.Exists(Path.Combine(where,"hdworld.pak")) &&
+        foreach (string where in new[] { Path.GetFullPath(Context.Info.Directory), RunsFrom(game), Path.Combine(game,"greeneye","hd-map"),
+                                         Path.Combine(game,"greeneye","unlock-map-markers") })
+            if (dir.Length == 0 && where.Length is > 0 and < 2036 && File.Exists(Path.Combine(where,"hdworld.pak")) &&
                 File.Exists(Path.Combine(where,"hdzones.bin"))) dir = where;
         if (dir.Length == 0) throw new InvalidDataException("Reinstall HD Map and Minimap with both image files.");
         config = Config.Register<HDSettings>(ConfigKind.Client);
@@ -66,6 +70,19 @@ public sealed class HDMod : Mod
         view.WriteArray(24,bytes,0,bytes.Length);
         view.Write(0,0x48444D31);
         Context.Tick.Pre += Tick;
+    }
+
+    // The map's folder in the profile Kiln started the game with (kiln/profile.json), "" for none.
+    internal static string RunsFrom(string game)
+    {
+        try {
+            string kiln = Path.Combine(game,"kiln");
+            using var profile = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(kiln,"profile.json")));
+            foreach (var mod in profile.RootElement.GetProperty("mods").GetProperty("greeneye").EnumerateArray())
+                if (mod.GetProperty("id").GetString() == "hd-map" && mod.GetProperty("path").GetString() is { Length: > 0 } path)
+                    return Path.GetFullPath(path,kiln);
+        } catch (Exception) { } // (no profile, or one of another shape: the folders below)
+        return "";
     }
 
     // The values the native mod last confirmed, kept between game starts in this mod's Kiln data

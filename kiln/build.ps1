@@ -7,7 +7,7 @@ New-Item $out -ItemType Directory -Force | Out-Null
 $runtime = (Get-ChildItem "$Kiln/dotnet/shared/Microsoft.NETCore.App/10.*" -Directory | Sort-Object { [version]$_.Name } | Select-Object -Last 1).FullName
 if (!$runtime) { throw "Kiln .NET 10 runtime not found" }
 $compiler = (Get-ChildItem "$env:ProgramFiles/dotnet/sdk/*/Roslyn/bincore/csc.dll" | Sort-Object FullName | Select-Object -Last 1).FullName
-$refs = foreach ($name in 'System.Private.CoreLib','System.Runtime','System.Collections','System.IO.MemoryMappedFiles','System.Text.RegularExpressions','System.ComponentModel.Primitives','System.Runtime.InteropServices') { "/r:$runtime/$name.dll" }
+$refs = foreach ($name in 'System.Private.CoreLib','System.Runtime','System.Collections','System.IO.MemoryMappedFiles','System.Text.RegularExpressions','System.Text.Json','System.Memory','System.ComponentModel.Primitives','System.Runtime.InteropServices') { "/r:$runtime/$name.dll" }
 $refs += foreach ($name in 'Api','Client','Ui') { "/r:$Kiln/host/Kiln.$name.dll" }
 dotnet $compiler /nologo /nostdlib /target:library /nullable:enable /optimize /deterministic @refs "/out:$out/WorstMapHD.dll" "$PSScriptRoot/WorstMapHD.cs"
 if ($LASTEXITCODE) { throw "Kiln controls compile failed" }

@@ -4,11 +4,13 @@ Use aerial images on the world map and minimap. Importing your settings now pres
 
 ## One ZIP for standalone and Kiln
 
-[HD Map 1.3.5](https://www.nexusmods.com/enshrouded/mods/515?tab=files) works on its own in single player, hosted worlds and on dedicated servers. Only the player using the map needs to install it. The Worst Map Mod and Kiln are both optional.
+[HD Map 1.4.0](https://www.nexusmods.com/enshrouded/mods/515?tab=files) works on its own in single player, hosted worlds and on dedicated servers. Only the player using the map needs to install it. The Worst Map Mod and Kiln are both optional.
 
-**Standalone** — Close Enshrouded and extract the entire HD Map ZIP beside `enshrouded.exe`, keeping the folders intact. The pictures are in `greeneye/hd-map`. With The Worst Map Mod, use version 1.4.5 or newer.
+**Standalone** — Close Enshrouded and extract the entire HD Map ZIP beside `enshrouded.exe`, keeping the folders intact. The pictures are in `greeneye/hd-map`. With The Worst Map Mod, use version 1.5.4 or newer.
 
 **Kiln** — Import the ZIP with **Add Mod** and enable HD Map. Enter a world before changing the settings. If The Worst Map Mod is installed, it handles both maps using the same pictures.
+
+**New in 1.4.0** — New pictures of the whole world, sharper at every zoom and without the pale haze some regions had. An optional extra download has 8 pixels a meter for 4K screens, suggested by IsaacOscar. The map gets sharp about twice as fast after moving or zooming, and base photos come out without haze or dust. The Kiln launcher tells you when a new version is out. With The Worst Map Mod, update that mod to 1.5.4.
 
 **New in 1.3.5** — Base Photo > Update now works however you open the map, also through the inventory with a controller, thanks to a report by IsaacOscar. The language follows the game's own setting (reported by hshemaleh), Shroud that Deshrouded 1.1.0 cleared for good is gone from both maps, and settings changed in the Kiln launcher reach the game (thanks to JoteRuso). With The Worst Map Mod, update that mod to 1.5.0.
 
@@ -22,6 +24,10 @@ Use aerial images on the world map and minimap. Importing your settings now pres
 
 **New in 1.3.0** — Day and Night Map (off by default) turns the map dark from nightfall until dawn. Player name size under Minimap scales other players’ names on both maps from 0% to 150%. Set it to 0% to hide the names and keep the arrows. Thanks to Oller222 for the suggestion!
 
+### 8 pixels a meter (optional)
+
+Only for 4K screens, from about 1,800 pixels high: twice the detail when you zoom all the way in. On smaller screens the map looks the same without it. Extract `HD-Map-8px-1.4.0.zip` (940 MB) beside `enshrouded.exe` as well. It adds `greeneye/hd-map/hdworld_8px.pak`; delete that file to remove it. In Kiln, add this ZIP after the first one. That needs Kiln 0.2.0-dev.33.39 or newer.
+
 ### Switching from standalone to Kiln
 
 Leave `greeneye/unlock-map-markers` in place. Follow [The Worst Map Mod's migration steps](https://github.com/Greeneye0/worst-map-mod-enshrouded#switching-from-standalone-to-kiln) first, then add the HD ZIP to the same profile. Check the terrain in game before removing an older HD add-on.
@@ -32,7 +38,7 @@ Leave `greeneye/unlock-map-markers` in place. Follow [The Worst Map Mod's migrat
 
 An add-on for [The Worst Map Mod](https://github.com/Greeneye0/worst-map-mod-enshrouded) for Enshrouded: the World Map and the minimap as a photo of Embervale, taken from straight above in the game itself.
 
-- **The whole world from above**: all 10 km by 10 km of it, at 4 pixels a meter.
+- **The whole world from above**: all 10 km by 10 km of it, at 4 pixels a meter, or 8 with the optional download.
 - **On the World Map and the minimap**, at every zoom level.
 - **Everything else stays on top**: pins, markers, roads, water, level areas, regions and the fog of war.
 - **The Shroud for your Flame level**: rose is deadly Shroud, gray isn't.
@@ -68,16 +74,18 @@ From this checkout, run `./kiln/build.ps1` on Windows with a .NET SDK, Python 3.
 
 ## How it was made
 
-Every picture is a screenshot of the game with the camera looking straight down, at noon for the day map and at midnight for the night map. The world was shot in 64 blocks of up to 24 pictures each and laid on the game's own ground heights. Blocks under a cloud shadow were shot again and the clearest take kept. The Ancient Spires each have a shot of their own from directly above.
-
-The day map holds 4 pixels a meter. The screenshots behind it hold about 2.7, so finer detail needs new shots from closer up: about four times as many for twice the detail.
+Every picture is a screenshot of the game with the camera looking straight down, at noon for the day map and at midnight for the night map. The day pictures were taken again for 1.4.0: about 3,100 shots from 1,500 m up, each at 8 pixels a meter, with clear weather and without haze or dust, laid on the game's own ground heights. The Ancient Spires each have a shot of their own from directly above. The 4 pixel map is made from the same shots. The night pictures are the ones from 1.3.0.
 
 | Script in `tools/` | What it does | Can you run it? |
 | --- | --- | --- |
 | `unpack_hdmap.py` | takes the released `hdworld.pak` and `hdzones.bin` apart | yes |
+| `make_8px_file.py` | takes the finest level of an 8 pixel pack into a file of its own, `hdworld_8px.pak` | yes |
 | `make_hdworld_pack.py` | blends pictures and writes `hdworld.pak` and `hdzones.bin` | yes |
 | `strip_lod0.py` | drops the finest level of a pack (how the night pack ships) | yes |
-| `world_capture.py`, `reshoot_high.py`, `landmarks.py` | plan the blocks and take the shots | no |
+| `capture8.py`, `extra8.py`, `spots8.py` | plan and take the shots of the 1.4.0 pictures | no |
+| `fogheight.py`, `nodust.py`, `dust8.py`, `fogread.py` | hold haze and dust off while the shots are taken | no |
+| `stitch8.py`, `light8.py`, `pack8.py` | lay those shots on the ground heights, even out their light and write the packs | needs your own shots and heights |
+| `world_capture.py`, `reshoot_high.py`, `landmarks.py` | the same for the older pictures (the night ones are still from these) | no |
 | `heights.py` | reads the ground heights from the game's voxel data | no |
 | `stitch.py`, `world_stitch.py`, `world_merge.py` | lay the shots on the ground heights and merge repeat takes | needs your own shots and heights |
 | `make_nexus_images_hdmap.py` | the listing images | no |
@@ -109,12 +117,12 @@ You can change the released pictures or replace them with your own, at a higher 
    python make_hdworld_pack.py mypack world
    ```
 
-5. Close the game, keep a copy of the original `hdworld.pak`, and put yours in its place. If there is also an `hdworld.pak` in `greeneye/unlock-map-markers`, The Worst Map Mod uses that one first.
+5. Close the game, keep a copy of the original `hdworld.pak`, and put yours in its place. If there is also an `hdworld.pak` in `greeneye/unlock-map-markers`, The Worst Map Mod 1.5.3 and older use that one first.
 
 Good to know:
 
 - Try a small area first. Where your pack has no pictures, the map shows the game's own terrain.
 - `HDW_PPM` can be 1, 2, 4 or 8. Keep the pack under 4 GB.
-- The mod loads the level that suits the zoom. At 2560x1600 even the closest zoom uses the 4 pixel level; by calculation, an 8 pixel level comes in on a 4K screen, zoomed all the way in.
+- The mod loads the level that suits the zoom. At 2560x1600 even the closest zoom uses the 4 pixel level; an 8 pixel level comes in from about 1,800 pixels of screen height, zoomed all the way in.
 - The night pictures only work next to a day pack with the same resolution. Otherwise the map stays on the day pictures.
 - The file formats are described at the top of `make_hdworld_pack.py`.
