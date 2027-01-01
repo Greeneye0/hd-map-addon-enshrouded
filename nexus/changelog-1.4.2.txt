@@ -1,0 +1,2 @@
+- Minimap Rotation > Camera Up: north on the minimap now matches the game's compass exactly. It was off by up to 9 degrees while you moved sideways, and lagged behind when the camera turned (reported by AM1908).
+- The pictures of the world haven't changed, and the optional 8 pixels a meter download stays as it is. If you use The Worst Map Mod, updating that mod to 1.5.6 is enough to get the fix.
