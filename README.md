@@ -4,11 +4,13 @@ Use aerial images on the world map and minimap. Importing your settings now pres
 
 ## One ZIP for standalone and Kiln
 
-[HD Map 1.4.2](https://www.nexusmods.com/enshrouded/mods/515?tab=files) works on its own in single player, hosted worlds and on dedicated servers. Only the player using the map needs to install it. The Worst Map Mod and Kiln are both optional.
+[HD Map 1.4.3](https://www.nexusmods.com/enshrouded/mods/515?tab=files) works on its own in single player, hosted worlds and on dedicated servers. Only the player using the map needs to install it. The Worst Map Mod and Kiln are both optional.
 
 **Standalone** — Close Enshrouded and extract the entire HD Map ZIP beside `enshrouded.exe`, keeping the folders intact. The pictures are in `greeneye/hd-map`. With The Worst Map Mod, use version 1.5.4 or newer.
 
 **Kiln** — Import the ZIP with **Add Mod** and enable HD Map. Enter a world before changing the settings. If The Worst Map Mod is installed, it handles both maps using the same pictures.
+
+**New in 1.4.3** — Base photos now show your whole base, right up to its border, thanks to a report by spyke1021. They used to fade out over the last 8 m. Open the World Map in your base to get the new photo. The pictures of the world haven't changed. With The Worst Map Mod, updating that mod to 1.5.7 is enough.
 
 **New in 1.4.2** — With Minimap Rotation on Camera Up, north on the minimap now matches the game's compass exactly, also while you move sideways or turn. Reported by AM1908. The pictures haven't changed. With The Worst Map Mod, updating that mod to 1.5.6 is enough.
 

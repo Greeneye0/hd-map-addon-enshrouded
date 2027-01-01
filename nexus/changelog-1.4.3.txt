@@ -1,0 +1,2 @@
+- Base photos now show your whole base, right up to its border. They used to fade out over the last 8 m. Open the World Map in your base to get the new photo (reported by spyke1021).
+- The pictures of the world haven't changed, and the optional 8 pixels a meter download stays as it is. If you use The Worst Map Mod, updating that mod to 1.5.7 is enough to get the fix.
